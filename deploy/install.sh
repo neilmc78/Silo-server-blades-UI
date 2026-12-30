@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Installs or updates NeilFlix Blades in this machine's nginx.
-#   sudo bash install.sh [--port 8091] [--silo 127.0.0.1:8090]
+#   sudo bash install.sh [--port 8091] [--silo 127.0.0.1:8090] [--zip neilflix-blades.zip]
+# --zip installs a release zip you already have instead of downloading the latest.
 # Run it again to update. Turn Blades off with: systemctl stop nginx
 set -euo pipefail
 
@@ -8,10 +9,12 @@ port=8091
 silo=127.0.0.1:8090
 root=/opt/neilflix-blades
 repo=neilmc78/silo-server-blades-ui
+zip=
 while [[ $# -gt 0 ]]; do
   case $1 in
     --port) port=$2; shift 2 ;;
     --silo) silo=$2; shift 2 ;;
+    --zip) zip=$(realpath "$2"); shift 2 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -24,10 +27,15 @@ fi
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-url=$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" \
-  | grep -o '"browser_download_url": *"[^"]*neilflix-blades.zip"' | cut -d'"' -f4)
-[[ -n $url ]] || { echo "no release found for $repo" >&2; exit 1; }
-curl -fsSL "$url" -o "$tmp/blades.zip"
+if [[ -n $zip ]]; then
+  [[ -f $zip ]] || { echo "no such zip: $zip" >&2; exit 1; }
+  cp "$zip" "$tmp/blades.zip"
+else
+  url=$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" \
+    | grep -o '"browser_download_url": *"[^"]*neilflix-blades.zip"' | cut -d'"' -f4)
+  [[ -n $url ]] || { echo "no release found for $repo; pass --zip to install one you have" >&2; exit 1; }
+  curl -fsSL "$url" -o "$tmp/blades.zip"
+fi
 unzip -q "$tmp/blades.zip" -d "$tmp/unpacked"
 
 mkdir -p "$root"
@@ -47,6 +55,6 @@ BLADES_PORT=$port SILO_UPSTREAM=$silo BLADES_ROOT=$root \
 ln -sf /etc/nginx/sites-available/neilflix-blades /etc/nginx/sites-enabled/neilflix-blades
 nginx -t
 systemctl enable --now nginx >/dev/null 2>&1 || true
-systemctl reload nginx 2>/dev/null || nginx -s reload
+systemctl reload nginx 2>/dev/null || nginx -s reload 2>/dev/null || nginx
 
 echo "NeilFlix Blades is on port $port, passing through to Silo at $silo."

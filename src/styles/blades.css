@@ -453,3 +453,76 @@ button {
   font-size: max(16px, 1.6vw);
   font-weight: 500;
 }
+
+/* Scrolling areas: focus scrolls them, so no scrollbars */
+.scroll {
+  height: 100%;
+  overflow: hidden;
+}
+.row {
+  overflow: hidden;
+  padding: 0.4vw;
+  margin-left: -0.4vw;
+  margin-right: -0.4vw;
+}
+
+/* A library's full grid, with its tab bar */
+.grid-view {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  margin-top: -3.5vh;
+}
+.tabbar {
+  display: flex;
+  align-items: center;
+  gap: 2.2vw;
+  padding: 0 0 2.2vh;
+  font-size: max(12px, 1.05vw);
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.tab {
+  background: none;
+  border: 0;
+  padding: 0.6vh 0;
+  cursor: pointer;
+  color: inherit;
+  position: relative;
+}
+.tab-on {
+  color: #fff;
+  font-weight: 600;
+}
+.tab-on::after {
+  content: "";
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  bottom: -0.6vh;
+  height: 0.35vh;
+  border-radius: 9px;
+  background: var(--pink);
+}
+.glyph-lb,
+.glyph-rb {
+  border-radius: 0.6em;
+  width: auto;
+  padding: 0 0.5em;
+  background: #fff;
+  color: #111;
+  border: 0;
+  font-size: 0.7em;
+}
+.poster-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2.2vh 1.1vw;
+  align-content: start;
+  padding: 0.4vw;
+  margin: -0.4vw;
+}
+.poster-grid .poster {
+  width: 100%;
+}

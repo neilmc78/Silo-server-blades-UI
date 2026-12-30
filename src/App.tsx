@@ -1,4 +1,7 @@
+import { Friends } from "./blades/Friends";
 import { Libraries } from "./blades/Libraries";
+import { SettingsBlade } from "./blades/SettingsBlade";
+import { Store } from "./blades/Store";
 import { WhatsNew } from "./blades/WhatsNew";
 import type { BladeId } from "./shell/blades";
 import { Shell } from "./shell/Shell";
@@ -9,8 +12,12 @@ function Blade({ id }: { id: BladeId }) {
       return <WhatsNew />;
     case "libraries":
       return <Libraries />;
-    default:
-      return <p className="empty">{id}</p>;
+    case "store":
+      return <Store />;
+    case "friends":
+      return <Friends />;
+    case "settings":
+      return <SettingsBlade />;
   }
 }
 

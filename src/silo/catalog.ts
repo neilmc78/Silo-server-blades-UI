@@ -1,0 +1,55 @@
+import { apiGet } from "./api";
+
+export type CatalogItem = {
+  content_id: string;
+  play_content_id?: string;
+  title: string;
+  type?: string;
+  year?: number;
+  poster_url?: string;
+  backdrop_url?: string;
+};
+export type HomeSection = { id: string; title: string; items?: CatalogItem[] | null };
+export type UserLibrary = { id: string; name: string; type: string; poster_url?: string };
+type Page = { has_more?: boolean; next_cursor?: string };
+
+const IMAGES = { poster_width: 300, backdrop_width: 1280 };
+
+export async function homeSections(): Promise<HomeSection[]> {
+  const res = await apiGet<{ sections?: HomeSection[] | null }>("/api/v2/home/sections", {
+    item_limit: 20,
+    ...IMAGES,
+  });
+  return res.sections ?? [];
+}
+
+export async function userLibraries(): Promise<UserLibrary[]> {
+  const res = await apiGet<{ items?: UserLibrary[] | null }>("/api/v2/user/libraries");
+  return res.items ?? [];
+}
+
+export async function recentlyAdded(): Promise<CatalogItem[]> {
+  const res = await apiGet<{ items?: CatalogItem[] | null }>(
+    "/api/v2/recommendations/recently-added",
+    { limit: 12, ...IMAGES },
+  );
+  return res.items ?? [];
+}
+
+export async function libraryItems(
+  libraryId: string,
+  cursor?: string,
+): Promise<{ items: CatalogItem[]; next?: string }> {
+  const res = await apiGet<{ items?: CatalogItem[] | null; page?: Page }>("/api/v2/catalog", {
+    library_id: libraryId,
+    limit: 60,
+    sort: "title",
+    cursor,
+    ...IMAGES,
+  });
+  return { items: res.items ?? [], next: res.page?.has_more ? res.page.next_cursor : undefined };
+}
+
+/** Silo's own pages: the title's page, and its player. */
+export const itemUrl = (item: CatalogItem) => `/item/${item.content_id}`;
+export const playUrl = (item: CatalogItem) => `/watch/${item.play_content_id || item.content_id}`;

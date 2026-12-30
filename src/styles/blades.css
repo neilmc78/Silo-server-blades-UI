@@ -1,0 +1,630 @@
+/* NeilFlix Blades. Sizes are in vw/vh so a TV and a laptop see the same layout. */
+:root {
+  --pink: #e8336d;
+  --text: #f4f4f6;
+  --dim: rgba(244, 244, 246, 0.72);
+  --line: rgba(255, 255, 255, 0.14);
+  --tile: rgba(255, 255, 255, 0.07);
+  --tile-line: rgba(255, 255, 255, 0.12);
+  --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: #08080a;
+  overflow: hidden;
+}
+body {
+  font-family:
+    system-ui,
+    -apple-system,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.shell {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Background */
+.bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.bg-plain {
+  background: radial-gradient(120% 90% at 50% 40%, #1d1d24, #0b0b0e);
+}
+.bg-art-layer {
+  position: absolute;
+  inset: -2%;
+  background: #0b0b0e center / cover no-repeat;
+  filter: brightness(0.5) saturate(1.15) blur(2px);
+  transition: opacity 0.7s ease;
+}
+.bg-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.35),
+    rgba(0, 0, 0, 0.1) 30%,
+    rgba(0, 0, 0, 0.45)
+  );
+}
+.bg-blobs {
+  background: var(--blob-base);
+}
+.bg-blobs i {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  filter: blur(6vmax);
+  opacity: 0.85;
+  mix-blend-mode: screen;
+  animation: drift 40s ease-in-out infinite alternate;
+}
+.bg-blobs i:nth-child(1) {
+  background: radial-gradient(circle, var(--blob-a), transparent 65%);
+  left: -20vmax;
+  top: -10vmax;
+}
+.bg-blobs i:nth-child(2) {
+  background: radial-gradient(circle, var(--blob-b), transparent 65%);
+  right: -25vmax;
+  top: 10vmax;
+  animation-delay: -13s;
+  animation-duration: 46s;
+}
+.bg-blobs i:nth-child(3) {
+  background: radial-gradient(circle, var(--blob-c), transparent 65%);
+  left: 15vmax;
+  bottom: -35vmax;
+  animation-delay: -27s;
+  animation-duration: 52s;
+}
+.blobs-ember {
+  --blob-base: #120808;
+  --blob-a: #f0701e;
+  --blob-b: #c8124f;
+  --blob-c: #7a1d8a;
+}
+.blobs-jade {
+  --blob-base: #06110c;
+  --blob-a: #22a35c;
+  --blob-b: #0f7373;
+  --blob-c: #63b84f;
+}
+.blobs-dusk {
+  --blob-base: #08080f;
+  --blob-a: #2f55b8;
+  --blob-b: #842b8f;
+  --blob-c: #1b8796;
+}
+@keyframes drift {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(12vw, 8vh) scale(1.15);
+  }
+  100% {
+    transform: translate(-8vw, -6vh) scale(0.92);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-blobs i {
+    animation: none;
+  }
+}
+
+/* The two glass bands across the screen */
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  z-index: 90;
+  pointer-events: none;
+}
+.band-top {
+  top: 8.6vh;
+}
+.band-bottom {
+  top: 88.2vh;
+}
+
+/* Blades: each a page with a curved left edge, stacked */
+.blade {
+  position: absolute;
+  top: -16vh;
+  bottom: -16vh;
+  right: -14vw;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  border-radius: 9vw 0 0 9vw / 66vh 0 0 66vh;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.13),
+      rgba(255, 255, 255, 0.035) 2.6vw,
+      transparent 6vw
+    ),
+    rgba(22, 22, 28, calc(var(--glass) * 0.42));
+  box-shadow:
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.34),
+    inset 1.2vw 0 2vw -1.4vw rgba(255, 255, 255, 0.22),
+    -0.6vw 0 2vw rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(calc(var(--glass) * 18px)) saturate(1.1);
+  transition:
+    left 0.5s var(--ease),
+    background 0.3s;
+  text-align: left;
+}
+.blade:focus-visible {
+  outline: none;
+}
+.blade-open {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.14),
+      rgba(255, 255, 255, 0.04) 2.6vw,
+      transparent 6vw
+    ),
+    rgba(18, 18, 24, calc(var(--glass) * 0.55));
+}
+.blade-label {
+  position: absolute;
+  left: 1.05vw;
+  top: 50%;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  font-size: max(13px, 1.45vw);
+  letter-spacing: 0.02em;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.blade-open .blade-label {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* The open blade's content */
+.panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-rows: 8.6vh 1fr 11.8vh;
+  animation: panel-in 0.45s var(--ease);
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(2vw);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.4vw;
+}
+.panel-head h1 {
+  margin: 0;
+  font-size: max(18px, 2.2vw);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+}
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 1.1vw;
+  padding: 0.75vh 1.5vw;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(0, 0, 0, 0.22);
+  font-size: max(11px, 0.95vw);
+  color: var(--text);
+  backdrop-filter: blur(10px);
+}
+.status-search {
+  width: 1.35em;
+  height: 1.35em;
+  display: block;
+}
+.status-sep {
+  width: 1px;
+  height: 2.6vh;
+  background: rgba(255, 255, 255, 0.25);
+}
+.status-brand {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--pink);
+}
+.panel-body {
+  overflow: hidden;
+  padding: 5vh 0.4vw 0;
+  min-height: 0;
+}
+.panel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.4vw;
+}
+.kbd-icon {
+  font-size: max(14px, 1.4vw);
+  color: var(--dim);
+}
+.hints {
+  display: flex;
+  gap: 2.4vw;
+  font-size: max(11px, 0.95vw);
+}
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6vw;
+}
+.glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  font-size: 0.8em;
+  font-weight: 700;
+}
+.version {
+  position: absolute;
+  right: 6vw;
+  bottom: 1.2vh;
+  font-size: max(9px, 0.7vw);
+  color: rgba(255, 255, 255, 0.45);
+  z-index: 100;
+}
+
+/* Rows and tiles */
+.row-title {
+  margin: 0 0 1.4vh;
+  font-size: max(13px, 1.15vw);
+  font-weight: 600;
+}
+.row {
+  display: flex;
+  gap: 1vw;
+  margin-bottom: 3.2vh;
+}
+.poster {
+  position: relative;
+  flex: 0 0 auto;
+  width: 10.3vw;
+  aspect-ratio: 2 / 3;
+  border-radius: 0.35vw;
+  overflow: hidden;
+  background: #1a1a20;
+  outline: 0.22vw solid transparent;
+  outline-offset: 0;
+  transition:
+    outline-color 0.15s,
+    transform 0.2s var(--ease);
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.poster-title {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0.8vw;
+  text-align: center;
+  font-weight: 600;
+  font-size: max(12px, 1vw);
+  background: linear-gradient(160deg, #2a2a33, #15151a);
+}
+.focused {
+  outline-color: var(--pink) !important;
+}
+.tile {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.8vh;
+  height: 11vh;
+  border-radius: 0.3vw;
+  padding: 0;
+  cursor: pointer;
+  background: var(--tile);
+  border: 1px solid var(--tile-line);
+  outline: 0.18vw solid transparent;
+  outline-offset: -1px;
+  backdrop-filter: blur(8px);
+  font-size: max(11px, 0.9vw);
+  color: var(--text);
+}
+.tile-icon {
+  width: 2.8vw;
+  height: 2.8vw;
+  border-radius: 0.3vw;
+  object-fit: cover;
+}
+.tile-glyph {
+  font-size: 2.2vw;
+  line-height: 1;
+  color: var(--dim);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1vw 0.9vw;
+}
+.empty {
+  color: var(--dim);
+  font-size: max(13px, 1.1vw);
+  padding: 4vh 0;
+}
+
+/* A list of options with a detail pane, as on the settings screen */
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 3vw;
+  height: 100%;
+}
+.option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7vh;
+}
+.option {
+  display: grid;
+  grid-template-columns: 3vw 1fr;
+  align-items: center;
+  text-align: left;
+  min-height: 6.6vh;
+  padding: 0.6vh 0.8vw;
+  border-radius: 0.25vw;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid transparent;
+  outline: 0.16vw solid transparent;
+  outline-offset: -1px;
+}
+.option-icon {
+  font-size: 1.5vw;
+  color: var(--dim);
+}
+.option b {
+  display: block;
+  font-weight: 500;
+  font-size: max(12px, 1.1vw);
+}
+.option small {
+  color: var(--dim);
+  font-size: max(10px, 0.8vw);
+}
+.detail {
+  border-radius: 0.4vw;
+  border: 1px solid var(--tile-line);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 2.4vh 1.6vw;
+  height: 76%;
+  overflow: hidden;
+}
+.detail h2 {
+  margin: 0 0 2vh;
+  font-size: max(16px, 1.6vw);
+  font-weight: 500;
+}
+
+/* Scrolling areas: focus scrolls them, so no scrollbars */
+.scroll {
+  height: 100%;
+  overflow: hidden;
+}
+.row {
+  overflow: hidden;
+  padding: 0.4vw;
+}
+
+/* A library's full grid, with its tab bar */
+.grid-view {
+  container-type: size;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  margin-top: -3.5vh;
+}
+.tabbar {
+  display: flex;
+  align-items: center;
+  gap: 2.2vw;
+  padding: 0 0 2.2vh;
+  font-size: max(12px, 1.05vw);
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.tab {
+  background: none;
+  border: 0;
+  padding: 0.6vh 0;
+  cursor: pointer;
+  color: inherit;
+  position: relative;
+}
+.tab-on {
+  color: #fff;
+  font-weight: 600;
+}
+.tab-on::after {
+  content: "";
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  bottom: -0.6vh;
+  height: 0.35vh;
+  border-radius: 9px;
+  background: var(--pink);
+}
+.glyph-lb,
+.glyph-rb {
+  border-radius: 0.6em;
+  width: auto;
+  padding: 0 0.5em;
+  background: #fff;
+  color: #111;
+  border: 0;
+  font-size: 0.7em;
+}
+.poster-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2.2vh 1.1vw;
+  align-content: start;
+  align-items: start;
+  padding: 0.4vw;
+}
+/* Six across: each poster 2:3 of a sixth of the width, less the gaps. */
+.poster-grid .poster {
+  width: 100%;
+  height: calc((100cqw - 0.8vw - 5 * 1.1vw) / 6 * 1.5);
+  aspect-ratio: auto;
+}
+
+/* Store */
+.search-box {
+  width: 60%;
+  margin-bottom: 3.5vh;
+  padding: 1.4vh 1.2vw;
+  border-radius: 0.3vw;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--tile-line);
+  color: var(--text);
+  font: inherit;
+  font-size: max(13px, 1.05vw);
+  outline: 0.16vw solid transparent;
+  outline-offset: -1px;
+}
+.search-box::placeholder {
+  color: var(--dim);
+}
+.captioned {
+  margin: 0;
+  display: grid;
+  gap: 0.8vh;
+}
+.captioned figcaption {
+  font-size: max(10px, 0.8vw);
+  color: var(--dim);
+  min-height: 1.2em;
+  text-align: center;
+}
+
+/* Friends */
+.friend {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1vw;
+  align-items: center;
+  text-align: left;
+  padding: 1vh 1vw;
+  border-radius: 0.3vw;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid transparent;
+  outline: 0.16vw solid transparent;
+  outline-offset: -1px;
+  cursor: pointer;
+}
+.avatar {
+  width: 3.4vw;
+  height: 3.4vw;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.avatar-initial {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--pink), #7a1d8a);
+  font-weight: 700;
+  font-size: 1.4vw;
+}
+.friend-text b {
+  display: block;
+  font-weight: 500;
+  font-size: max(12px, 1.1vw);
+}
+.friend-text small {
+  color: var(--dim);
+  font-size: max(10px, 0.8vw);
+}
+.friend-text small.live {
+  color: #7ee2a8;
+}
+.big-number {
+  margin: 2vh 0 0;
+  font-size: max(20px, 2.4vw);
+  font-weight: 300;
+}
+.big-number + .empty {
+  padding: 0;
+}
+
+/* Settings */
+.detail-editing {
+  border-color: var(--pink);
+}
+.setting-value {
+  font-size: max(16px, 1.6vw);
+  margin: 1vh 0 2vh;
+}
+.setting-value span {
+  color: var(--pink);
+  padding: 0 0.6vw;
+}
+.meter {
+  height: 0.8vh;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  margin-bottom: 2vh;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  background: var(--pink);
+}

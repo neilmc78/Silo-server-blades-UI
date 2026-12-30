@@ -1,0 +1,129 @@
+// Screenshots of every blade against a stand-in for Silo, for a by-eye check:
+//   npm run build && node scripts/screens.mjs <out-dir> [settings-json]
+import { mkdirSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { extname, join } from "node:path";
+
+const { chromium } = createRequire(import.meta.url)("playwright");
+const [outDir = "screens", settings] = process.argv.slice(2);
+mkdirSync(outDir, { recursive: true });
+
+const hues = [12, 340, 210, 160, 45, 280, 190, 0, 100, 250, 30, 320];
+const names = [
+  "Ember Line",
+  "Night Shift",
+  "Deep Blue",
+  "Green Valley",
+  "Gold Rush",
+  "Violet Hour",
+  "Tidal",
+  "Red Signal",
+  "Field Notes",
+  "Northern Sky",
+  "Copper Town",
+  "Neon Rain",
+];
+const poster = (i) => `/img/p${i}.svg`;
+const item = (i) => ({
+  content_id: `c${i}`,
+  title: names[i % 12],
+  poster_url: poster(i % 12),
+  backdrop_url: `/img/b${i % 12}.svg`,
+});
+const items = (n, from = 0) => Array.from({ length: n }, (_, i) => item(from + i));
+
+const api = {
+  "/api/v2/auth/refresh": { access_token: "a", refresh_token: "r" },
+  "/api/v2/home/sections": {
+    sections: [
+      { id: "1", title: "Continue Watching", items: items(9) },
+      { id: "2", title: "Recently Added Movies", items: items(9, 3) },
+      { id: "3", title: "New Episodes", items: items(9, 6) },
+    ],
+  },
+  "/api/v2/recommendations/recently-added": { items: items(8, 2) },
+  "/api/v2/user/libraries": {
+    items: [
+      { id: "m", name: "Movies", type: "movie" },
+      { id: "s", name: "Series", type: "series" },
+      { id: "k", name: "Kids", type: "movie" },
+      { id: "a", name: "Audiobooks", type: "audiobook" },
+      { id: "mu", name: "Music", type: "music" },
+      { id: "y", name: "YouTube", type: "series" },
+    ],
+  },
+  "/api/v2/catalog": { items: items(24), page: { has_more: false } },
+  "/api/v2/requests/mine": {
+    items: [
+      { id: "r1", title: "Copper Town", state: "processing" },
+      { id: "r2", title: "Tidal", state: "pending" },
+      { id: "r3", title: "Neon Rain", state: "available" },
+    ],
+  },
+  "/api/v2/profiles": {
+    items: [
+      { id: "1", name: "Neil" },
+      { id: "2", name: "Sam" },
+      { id: "3", name: "Kids" },
+    ],
+  },
+  "/api/v2/profiles/household/sessions": {
+    items: [{ profile_id: "3", media_title: "Green Valley", is_paused: false }],
+  },
+};
+
+const svg = (kind, i) => {
+  const h = hues[i];
+  return kind === "p"
+    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},70%,55%)"/><stop offset="1" stop-color="hsl(${(h + 40) % 360},60%,18%)"/></linearGradient></defs><rect width="200" height="300" fill="url(#g)"/><circle cx="140" cy="90" r="55" fill="hsla(${(h + 180) % 360},80%,70%,.35)"/><text x="16" y="270" font-family="Arial Black,Arial" font-weight="900" font-size="24" fill="#fff">${names[i].toUpperCase()}</text></svg>`
+    : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><defs><radialGradient id="g" cx=".7" cy=".3" r=".9"><stop offset="0" stop-color="hsl(${h},70%,45%)"/><stop offset="1" stop-color="hsl(${(h + 30) % 360},50%,8%)"/></radialGradient></defs><rect width="1600" height="900" fill="url(#g)"/></svg>`;
+};
+
+const types = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html" };
+const server = createServer(async (req, res) => {
+  const path = req.url.split("?")[0];
+  const img = path.match(/^\/img\/([pb])(\d+)\.svg$/);
+  if (img) return res.writeHead(200, { "Content-Type": "image/svg+xml" }).end(svg(img[1], +img[2]));
+  if (path.startsWith("/api/")) {
+    return res
+      .writeHead(200, { "Content-Type": "application/json" })
+      .end(JSON.stringify(api[path] ?? {}));
+  }
+  const file = path.replace(/^\/blades\/?/, "");
+  try {
+    res
+      .writeHead(200, { "Content-Type": types[extname(file)] ?? "text/html" })
+      .end(await readFile(join("dist", file || "index.html")));
+  } catch {
+    res.writeHead(200, { "Content-Type": "text/html" }).end(await readFile("dist/index.html"));
+  }
+}).listen(0);
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+await page.addInitScript((s) => {
+  localStorage.setItem("refresh_token", "r");
+  localStorage.setItem("profile_id", "1");
+  if (s) localStorage.setItem("neilflix-blades:settings", s);
+}, settings ?? null);
+await page.goto(`http://127.0.0.1:${server.address().port}/blades/`);
+const snap = async (name) => {
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: join(outDir, `${name}.png`) });
+};
+await snap("libraries");
+await page.keyboard.press("ArrowDown");
+await page.keyboard.press("Enter");
+await snap("library-grid");
+await page.keyboard.press("Escape");
+await page.keyboard.press("ArrowUp");
+await page.keyboard.press("ArrowLeft");
+await snap("whats-new");
+for (const blade of ["store", "friends", "settings"]) {
+  await page.getByRole("tab", { name: blade }).locator(".blade-label").click();
+  await snap(blade);
+}
+await browser.close();
+server.close();

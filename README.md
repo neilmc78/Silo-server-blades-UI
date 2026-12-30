@@ -15,6 +15,13 @@ curl -fsSL https://raw.githubusercontent.com/neilmc78/silo-server-blades-ui/main
 It installs nginx if needed, puts the latest release in `/opt/neilflix-blades`, and serves Silo
 with Blades on port 8091. Run it again to update.
 
+To install a zip you already have (say, one from a build that isn't a release yet), download
+`install.sh` and pass it the zip:
+
+```bash
+bash install.sh --zip ./neilflix-blades.zip --port 8091 --silo 127.0.0.1:8090
+```
+
 Open `http://<silo-address>:8091`. The Apple, Android and Roku apps keep using Silo's own port.
 
 ## Switching looks

@@ -1,0 +1,58 @@
+# NeilFlix Blades: Silo passed through, with the Blades app beside it.
+# Written by install.sh from nginx-blades.conf.template. Edit the template, not this.
+
+map $http_upgrade $neilflix_connection {
+    default upgrade;
+    ''      close;
+}
+
+# Silo's pages are read uncompressed so the toggle can be added to them.
+map $http_accept $neilflix_encoding {
+    default        $http_accept_encoding;
+    "~*text/html"  "";
+}
+
+server {
+    listen ${BLADES_PORT};
+    absolute_redirect off;
+    client_max_body_size 0;
+
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $neilflix_connection;
+    proxy_set_header Accept-Encoding $neilflix_encoding;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_buffering off;
+    proxy_request_buffering off;
+    proxy_read_timeout 1h;
+    proxy_send_timeout 1h;
+
+    location ^~ /blades/ {
+        alias ${BLADES_ROOT}/;
+        try_files $uri /blades/index.html;
+        location ^~ /blades/assets/ {
+            alias ${BLADES_ROOT}/assets/;
+            expires 1y;
+            add_header Cache-Control "public, immutable";
+        }
+    }
+
+    location = / {
+        if ($cookie_neilflix_ui = "blades") {
+            return 302 /blades/;
+        }
+        proxy_pass http://${SILO_UPSTREAM};
+        sub_filter '</head>' '<script src="/blades/toggle.js" defer></script></head>';
+        sub_filter_once on;
+    }
+
+    location / {
+        proxy_pass http://${SILO_UPSTREAM};
+        sub_filter '</head>' '<script src="/blades/toggle.js" defer></script></head>';
+        sub_filter_once on;
+    }
+}

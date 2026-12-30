@@ -359,9 +359,6 @@ button {
 .focused {
   outline-color: var(--pink) !important;
 }
-.poster.focused {
-  transform: scale(1.03);
-}
 .tile {
   display: grid;
   place-items: center;
@@ -462,12 +459,11 @@ button {
 .row {
   overflow: hidden;
   padding: 0.4vw;
-  margin-left: -0.4vw;
-  margin-right: -0.4vw;
 }
 
 /* A library's full grid, with its tab bar */
 .grid-view {
+  container-type: size;
   display: grid;
   grid-template-rows: auto 1fr;
   height: 100%;
@@ -520,11 +516,14 @@ button {
   grid-template-columns: repeat(6, 1fr);
   gap: 2.2vh 1.1vw;
   align-content: start;
+  align-items: start;
   padding: 0.4vw;
-  margin: -0.4vw;
 }
+/* Six across: each poster 2:3 of a sixth of the width, less the gaps. */
 .poster-grid .poster {
   width: 100%;
+  height: calc((100cqw - 0.8vw - 5 * 1.1vw) / 6 * 1.5);
+  aspect-ratio: auto;
 }
 
 /* Store */

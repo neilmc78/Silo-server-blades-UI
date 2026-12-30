@@ -1,0 +1,38 @@
+name: Test and release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Check the nginx site against a stand-in for Silo
+        run: |
+          sudo apt-get install -y -q nginx-light gettext-base shellcheck >/dev/null
+          shellcheck deploy/install.sh deploy/test-nginx.sh
+          bash deploy/test-nginx.sh
+      - name: Package
+        run: zip -qr neilflix-blades.zip dist deploy/install.sh deploy/toggle.js deploy/nginx-blades.conf.template
+      - name: Release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v0.1.${{ github.run_number }}" neilflix-blades.zip \
+            --title "NeilFlix Blades 0.1.${{ github.run_number }}" \
+            --notes "Built from ${{ github.sha }}. Install or update: see the README."

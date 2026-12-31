@@ -205,8 +205,29 @@ const snap = async (name) => {
 if (process.env.XMB === "1") {
   const cat = (name) => page.getByRole("tab", { name, exact: true }).dispatchEvent("click");
   await snap("xmb-new");
+  // Rows run the full width: a scrolled row slides out under the categories to the edge.
+  await page
+    .locator(".xmb-row-scroll")
+    .first()
+    .evaluate((el) => (el.scrollLeft = 300));
+  await snap("xmb-new-scrolled");
   await cat("Movies");
   await snap("xmb-library");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await snap("xmb-library-preview");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await snap("xmb-library-open");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await snap("xmb-collection");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
   await cat("Discover");
   await snap("xmb-discover");
   await page

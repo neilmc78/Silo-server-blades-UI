@@ -1,19 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { household } from "../silo/profiles";
 import { TitleSheet } from "../blades/TitleSheet";
 import { useGridFocus } from "../shell/useGridFocus";
 import { ApiError } from "../silo/api";
-import {
-  type CatalogItem,
-  type CollectionCard,
-  homeSections,
-  itemUrl,
-  libraryItems,
-  librarySectionItems,
-  librarySections,
-  searchLibraries,
-} from "../silo/catalog";
+import { type CatalogItem, homeSections, itemUrl, searchLibraries } from "../silo/catalog";
 import {
   discoverRows,
   type RequestResult,
@@ -49,93 +40,6 @@ export function NewList({ active }: { active: boolean }) {
       items: (section.items ?? []).map((item) => fromCatalog(item)),
     }));
   return <RowStack rows={rows} active={active} status={statusOf(state)} empty="Nothing here yet" />;
-}
-
-const fromCollection = (card: CollectionCard): XmbItem => ({
-  key: `collection-${card.id}`,
-  title: card.title,
-  line: card.item_count ? `${card.item_count} titles` : undefined,
-  poster: card.poster_url,
-  open: () => location.assign(`/collections/${encodeURIComponent(card.id)}`),
-});
-
-/** Silo's rows for the library, then every title A–Z. */
-export function LibraryList({ id, active }: { id: string; active: boolean }) {
-  const sections = useAsync(() => librarySections(id).catch(() => []), [id]);
-  const [filled, setFilled] = useState<Record<string, CatalogItem[]>>({});
-  const filling = useRef(new Set<string>());
-  const [items, setItems] = useState<CatalogItem[]>([]);
-  const [next, setNext] = useState<string | undefined>();
-  const [status, setStatus] = useState<"loading" | "error" | "done">("loading");
-  const [busy, setBusy] = useState(true);
-
-  useEffect(() => {
-    let live = true;
-    libraryItems(id).then(
-      (page) =>
-        live && (setItems(page.items), setNext(page.next), setStatus("done"), setBusy(false)),
-      () => live && (setStatus("error"), setBusy(false)),
-    );
-    return () => {
-      live = false;
-    };
-  }, [id]);
-
-  const more = useCallback(() => {
-    if (!next || busy) return;
-    setBusy(true);
-    libraryItems(id, next).then(
-      (page) => (setItems((cur) => [...cur, ...page.items]), setNext(page.next), setBusy(false)),
-      () => setBusy(false),
-    );
-  }, [id, next, busy]);
-
-  const fill = useCallback(
-    (sectionId: string) => {
-      if (filling.current.has(sectionId)) return;
-      filling.current.add(sectionId);
-      librarySectionItems(id, sectionId).then(
-        (all) => setFilled((cur) => ({ ...cur, [sectionId]: all })),
-        () => {},
-      );
-    },
-    [id],
-  );
-
-  const rows: XmbRow[] = (sections.data ?? []).flatMap((section) => {
-    const cards = section.collections ?? [];
-    const titles = filled[section.id] ?? section.items ?? [];
-    const rowItems = cards.length
-      ? cards.map(fromCollection)
-      : titles.map((item) => fromCatalog(item));
-    if (rowItems.length === 0) return [];
-    const more = section.has_more && !filled[section.id] && !cards.length;
-    return [
-      {
-        key: section.id,
-        title: section.title,
-        items: rowItems,
-        onEnd: more ? () => fill(section.id) : undefined,
-      },
-    ];
-  });
-  if (items.length)
-    rows.push({
-      key: "all",
-      title: "All titles A–Z",
-      items: items.map((item) => fromCatalog(item)),
-      onEnd: next ? more : undefined,
-    });
-
-  const loading = status === "loading" || (sections.loading && sections.data === undefined);
-  return (
-    <RowStack
-      rows={rows}
-      active={active}
-      status={loading ? "loading" : status}
-      empty="This library is empty"
-    />
-  );
 }
 
 export function ProfilesList({ active }: { active: boolean }) {

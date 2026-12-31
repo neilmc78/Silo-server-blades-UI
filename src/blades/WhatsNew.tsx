@@ -20,7 +20,8 @@ export function WhatsNew() {
   });
   const { setArt } = useShell();
   const focusedItem = at(focus.row, focus.col);
-  useEffect(() => setArt(focusedItem?.backdrop_url ?? null), [focusedItem, setArt]);
+  const focusedArt = focusedItem?.backdrop_url ?? null;
+  useEffect(() => setArt(focusedArt), [focusedArt, setArt]);
 
   const status = <Status state={state} empty="Nothing here yet" isEmpty={sections.length === 0} />;
   if (state.error || sections.length === 0) return status;

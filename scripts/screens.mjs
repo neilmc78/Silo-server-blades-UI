@@ -204,11 +204,40 @@ await page.addInitScript((s) => {
 const base = `http://127.0.0.1:${server.address().port}`;
 if (process.env.XMB === "1")
   await page.context().addCookies([{ name: "neilflix_ui", value: "xmb", url: base }]);
+if (process.env.CHANNELS === "1")
+  await page.context().addCookies([{ name: "neilflix_ui", value: "channels", url: base }]);
 await page.goto(`${base}/blades/`);
 const snap = async (name) => {
   await page.waitForTimeout(900);
   await page.screenshot({ path: join(outDir, `${name}.png`) });
 };
+if (process.env.CHANNELS === "1") {
+  const open = (name) => page.getByRole("button", { name: `Open ${name}` }).click();
+  await page.waitForTimeout(1500);
+  await snap("ch-home");
+  await open("Movies");
+  await snap("ch-library");
+  await page.getByTestId("wall-scroll").evaluate((el) => (el.scrollLeft = 400));
+  await snap("ch-library-scrolled");
+  await page.getByRole("button", { name: /^Rows:/ }).click();
+  await snap("ch-rows-menu");
+  await page.getByRole("menuitemradio", { name: "Collections" }).click();
+  await snap("ch-collections");
+  await page.locator(".ch-cover").first().click();
+  await snap("ch-collection");
+  await page.locator(".ch-cover").first().click();
+  await snap("ch-card");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Home" }).click();
+  await open("Discover");
+  await snap("ch-discover");
+  await page.getByRole("button", { name: "Home" }).click();
+  await open("Settings");
+  await snap("ch-settings");
+  await browser.close();
+  server.close();
+  process.exit(0);
+}
 if (process.env.XMB === "1") {
   const cat = (name) => page.getByRole("tab", { name, exact: true }).dispatchEvent("click");
   await snap("xmb-new");

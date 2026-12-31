@@ -43,6 +43,8 @@ loc=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -b 'neilflix_ui=bla
 check "the cookie sends / to Blades" '[[ $loc == "302 $base/blades/" ]]'
 xmb=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" -b "neilflix_ui=xmb" "$base/")
 check "the XMB cookie sends / to the app too" '[[ $xmb == "302 $base/blades/" ]]'
+channels=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" -b "neilflix_ui=channels" "$base/")
+check "the Channels cookie sends / to the app too" '[[ $channels == "302 $base/blades/" ]]'
 check "an unknown cookie value gets Silo" '[[ $(curl -s -b "neilflix_ui=zzz" -H "Accept: text/html" "$base/") == *silo* ]]'
 check "deep links stay Silo's with the cookie" '[[ $(curl -s -b "neilflix_ui=blades" -H "Accept: text/html" "$base/watch/1") == *silo* ]]'
 check "Blades serves its app for its own paths" '[[ $(curl -s "$base/blades/libraries/7") == *Blades* ]]'

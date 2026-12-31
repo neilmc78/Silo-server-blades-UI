@@ -161,3 +161,13 @@ it("changes the wave colour from Settings", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Next wave colour" }));
   expect(loadXmb().colour).toBe("purple");
 });
+
+it("a sideways swipe on the bar moves one category, even when it ends on the tab it began on", async () => {
+  render(<XmbApp />);
+  const tab = await screen.findByRole("tab", { name: "What's New" });
+  await screen.findByRole("tab", { name: "Movies" });
+  fireEvent.pointerDown(tab, { clientX: 200 });
+  fireEvent.pointerUp(tab, { clientX: 140 });
+  fireEvent.click(tab);
+  expect(screen.getByRole("tab", { name: "Movies" })).toHaveAttribute("aria-selected", "true");
+});

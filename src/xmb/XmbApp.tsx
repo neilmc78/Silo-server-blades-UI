@@ -90,6 +90,8 @@ export function XmbApp() {
 
   // A sideways swipe across the bar moves one category per swipe.
   const swipe = useRef<number | null>(null);
+  // A swipe ends in a click on the tab it ended on; that click must not undo the swipe.
+  const swiped = useRef(false);
 
   return (
     <ShellContext.Provider value={shell}>
@@ -100,12 +102,15 @@ export function XmbApp() {
           className="xmb-bar"
           role="tablist"
           aria-label="Categories"
-          onPointerDown={(e) => (swipe.current = e.clientX)}
+          onPointerDown={(e) => {
+            swipe.current = e.clientX;
+          }}
           onPointerUp={(e) => {
             if (swipe.current === null) return;
             const dx = e.clientX - swipe.current;
             swipe.current = null;
-            if (Math.abs(dx) > 40) edge(dx < 0 ? "next" : "prev");
+            swiped.current = Math.abs(dx) > 40;
+            if (swiped.current) edge(dx < 0 ? "next" : "prev");
           }}
         >
           <div className="xmb-track">
@@ -117,7 +122,10 @@ export function XmbApp() {
                 aria-label={category.label}
                 aria-selected={i === index}
                 className={`xmb-cat${i === index ? " xmb-cat-on" : ""}`}
-                onClick={() => select(category.id)}
+                onClick={() => {
+                  if (swiped.current) swiped.current = false;
+                  else select(category.id);
+                }}
               >
                 <Icon name={category.icon} />
                 <span className="xmb-cat-label">{category.label}</span>

@@ -23,8 +23,7 @@ const SORTS: [string, string][] = [
   ["title", "Title A–Z"],
   ["-added_at", "Recently added"],
   ["-release_date", "Newest"],
-  ["-rating", "Rating"],
-  ["random", "Random"],
+  ["-rating_imdb", "IMDb rating"],
 ];
 
 type Tile = { key: string; item: CatalogItem; open: () => void; play?: () => void };
@@ -155,10 +154,15 @@ export function Libraries() {
     [library?.id],
   );
 
+  const openCollection = (c: CollectionCard | null) => {
+    setCollection(c);
+    // A collection opens in its own order; leaving it goes back to A–Z.
+    setSort(c ? "" : "title");
+  };
   const choose = (i: number) => {
     setTab(i);
     setGenre("");
-    setCollection(null);
+    openCollection(null);
   };
 
   const onTab = (dir: "prev" | "next") =>
@@ -192,7 +196,7 @@ export function Libraries() {
               role="radio"
               aria-checked={mode === m}
               className={mode === m ? "on" : undefined}
-              onClick={() => (setMode(m), setCollection(null))}
+              onClick={() => (setMode(m), openCollection(null))}
             >
               {m === "titles" ? "Titles" : "Collections"}
             </button>
@@ -200,7 +204,7 @@ export function Libraries() {
         </div>
         {collection && (
           <>
-            <button type="button" className="chip" onClick={() => setCollection(null)}>
+            <button type="button" className="chip" onClick={() => openCollection(null)}>
               ‹ Collections
             </button>
             <b className="bar-title">{collection.title}</b>
@@ -209,6 +213,7 @@ export function Libraries() {
         {!showingCollections && (
           <>
             <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value)}>
+              {collection && <option value="">Collection order</option>}
               {SORTS.map(([value, name]) => (
                 <option key={value} value={value}>
                   {name}
@@ -229,7 +234,7 @@ export function Libraries() {
         )}
       </div>
       {showingCollections ? (
-        <Collections key={library.id} libraryId={library.id} open={setCollection} onTab={onTab} />
+        <Collections key={library.id} libraryId={library.id} open={openCollection} onTab={onTab} />
       ) : (
         <Titles
           libraryId={library.id}

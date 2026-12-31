@@ -1,64 +1,56 @@
-// Added to Silo's pages by nginx: the look switcher, a small button that opens a menu of
-// NeilFlix, Blades and XMB. It shows only on Silo's admin pages, so only admins find it;
-// the choice is a cookie, so it changes this browser alone. Blades and XMB have the same
-// button inside the app.
+// Added to Silo's pages by nginx: the look switcher. It lives inside the Build card at the
+// foot of Silo's admin sidebar, so only admins find it. The choice is a cookie, so it
+// changes this browser alone. Blades and XMB have their own switcher inside the app.
 (() => {
-  if (document.getElementById("neilflix-look")) return;
+  if (window.__neilflixLook) return;
+  window.__neilflixLook = true;
   const looks = [
     ["neilflix", "NeilFlix"],
     ["blades", "Blades"],
     ["xmb", "XMB"],
   ];
-  const root = document.createElement("div");
-  root.id = "neilflix-look";
-  Object.assign(root.style, {
-    position: "fixed", right: "16px", bottom: "16px", zIndex: "2147483000",
-    display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "6px",
-    font: "600 12px system-ui, sans-serif", letterSpacing: ".04em",
-  });
-  const glass = {
-    border: "1px solid rgba(255,255,255,.35)", background: "rgba(20,20,24,.7)", color: "#fff",
-    backdropFilter: "blur(12px)", cursor: "pointer", font: "inherit",
-  };
 
-  const menu = document.createElement("div");
-  menu.setAttribute("role", "menu");
-  menu.setAttribute("aria-label", "Look");
-  Object.assign(menu.style, { ...glass, display: "none", flexDirection: "column", borderRadius: "10px", padding: "4px", cursor: "default" });
-  for (const [look, name] of looks) {
-    const item = document.createElement("button");
-    item.type = "button";
-    item.setAttribute("role", "menuitemradio");
-    item.setAttribute("aria-checked", String(look === "neilflix"));
-    item.textContent = name;
-    Object.assign(item.style, { ...glass, border: "0", background: look === "neilflix" ? "rgba(255,255,255,.15)" : "transparent", padding: "8px 16px", borderRadius: "6px", textAlign: "left" });
-    item.addEventListener("click", () => {
-      if (look === "neilflix") return (menu.style.display = "none");
-      document.cookie = `neilflix_ui=${look}; path=/; max-age=31536000; SameSite=Lax`;
-      location.assign("/blades/");
-    });
-    menu.appendChild(item);
+  function row() {
+    const wrap = document.createElement("div");
+    wrap.className = "neilflix-look";
+    wrap.setAttribute("role", "group");
+    wrap.setAttribute("aria-label", "Look");
+    Object.assign(wrap.style, { display: "flex", gap: "4px", marginTop: "8px", flexWrap: "wrap" });
+    for (const [look, name] of looks) {
+      const on = look === "neilflix";
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = name;
+      b.setAttribute("aria-pressed", String(on));
+      Object.assign(b.style, {
+        font: "600 11px system-ui, sans-serif",
+        padding: "3px 9px",
+        borderRadius: "999px",
+        border: "1px solid currentColor",
+        background: on ? "rgba(255,255,255,.14)" : "transparent",
+        color: "inherit",
+        opacity: on ? "1" : ".7",
+        cursor: "pointer",
+      });
+      b.addEventListener("click", () => {
+        if (on) return;
+        document.cookie = `neilflix_ui=${look}; path=/; max-age=31536000; SameSite=Lax`;
+        location.assign("/blades/");
+      });
+      wrap.appendChild(b);
+    }
+    return wrap;
   }
 
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = "NeilFlix";
-  button.setAttribute("aria-label", "Look: NeilFlix");
-  button.setAttribute("aria-haspopup", "menu");
-  Object.assign(button.style, { ...glass, padding: "6px 14px", borderRadius: "999px", opacity: ".8" });
-  button.addEventListener("click", () => {
-    menu.style.display = menu.style.display === "none" ? "flex" : "none";
-  });
-  document.addEventListener("pointerdown", (e) => {
-    if (!root.contains(e.target)) menu.style.display = "none";
-  });
-
-  root.append(menu, button);
-  // Admin pages only. Silo changes pages without reloading, so check again each second.
-  const fit = () => {
-    root.style.display = /^\/admin(\/|$)/.test(location.pathname) ? "flex" : "none";
-  };
-  setInterval(fit, 1000);
-  fit();
-  document.body.appendChild(root);
+  // Silo's AdminSidebar: <aside data-layout> > nav, then a footer whose first child is the
+  // Build card. The sidebar and its phone drawer mount and unmount, so watch for them.
+  function place() {
+    if (!/^\/admin(\/|$)/.test(location.pathname)) return;
+    for (const aside of document.querySelectorAll("aside[data-layout]")) {
+      const card = aside.querySelector(":scope > nav + div > div:first-child");
+      if (card && !card.querySelector(".neilflix-look")) card.appendChild(row());
+    }
+  }
+  new MutationObserver(place).observe(document.documentElement, { childList: true, subtree: true });
+  place();
 })();

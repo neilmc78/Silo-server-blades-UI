@@ -11,11 +11,11 @@ beforeEach(() => {
   vi.stubGlobal("location", { ...window.location, assign });
 });
 
-it("opens a menu of the three looks and switches to XMB", () => {
+it("opens a menu of the four looks and switches to XMB", () => {
   render(<LookSwitcher current="blades" />);
   fireEvent.click(screen.getByRole("button", { name: "Look: Blades" }));
   const names = screen.getAllByRole("menuitemradio").map((item) => item.textContent);
-  expect(names).toEqual(["NeilFlix", "Blades", "XMB"]);
+  expect(names).toEqual(["NeilFlix", "Blades", "XMB", "Channels"]);
   expect(screen.getByRole("menuitemradio", { name: "Blades" })).toHaveAttribute(
     "aria-checked",
     "true",

@@ -1,6 +1,6 @@
 // Added to Silo's pages by nginx: the look switcher. It lives inside the Build card at the
 // foot of Silo's admin sidebar, so only admins find it. The choice is a cookie, so it
-// changes this browser alone. Blades and XMB have their own switcher inside the app.
+// changes this browser alone. Blades, XMB and Channels have their own switcher inside the app.
 (() => {
   if (window.__neilflixLook) return;
   window.__neilflixLook = true;
@@ -8,6 +8,7 @@
     ["neilflix", "NeilFlix"],
     ["blades", "Blades"],
     ["xmb", "XMB"],
+    ["channels", "Channels"],
   ];
 
   function row() {

@@ -31,7 +31,7 @@ it("puts the look choices inside the admin sidebar's Build card, and nowhere els
 
   const card = document.querySelector(".build")!;
   const choices = [...card.querySelectorAll("button")].map((b) => b.textContent);
-  expect(choices).toEqual(["NeilFlix", "Blades", "XMB"]);
+  expect(choices).toEqual(["NeilFlix", "Blades", "XMB", "Channels"]);
   expect(card.querySelector('[aria-pressed="true"]')?.textContent).toBe("NeilFlix");
   expect(document.querySelectorAll("body > :not(aside)")).toHaveLength(0);
 

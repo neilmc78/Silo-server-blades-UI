@@ -42,7 +42,7 @@ const LOOK_OPTIONS: Option[] = [
 ];
 
 /** The household's profiles; tapping one switches to it, asking for its PIN if it has one. */
-function ProfilePicker() {
+export function ProfilePicker() {
   const state = useAsync(listProfiles, []);
   const current = currentProfileId();
   const [locked, setLocked] = useState<Profile | null>(null);

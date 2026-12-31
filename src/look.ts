@@ -1,16 +1,18 @@
-/** Which look this device uses: Silo's own (NeilFlix), Blades or XMB. */
-export type Look = "neilflix" | "blades" | "xmb";
+/** Which look this device uses: Silo's own (NeilFlix), Blades, XMB or Channels. */
+export type Look = "neilflix" | "blades" | "xmb" | "channels";
 
 export const LOOK_NAMES: Record<Look, string> = {
   neilflix: "NeilFlix",
   blades: "Blades",
   xmb: "XMB",
+  channels: "Channels",
 };
-export const LOOKS: Look[] = ["neilflix", "blades", "xmb"];
+export const LOOKS: Look[] = ["neilflix", "blades", "xmb", "channels"];
 
-/** Inside this app it's Blades or XMB; anything else in the cookie means Blades. */
+/** Inside this app it's Blades, XMB or Channels; anything else in the cookie means Blades. */
 export function currentLook(): Look {
-  return /(?:^|;\s*)neilflix_ui=xmb(?:;|$)/.test(document.cookie) ? "xmb" : "blades";
+  const look = /(?:^|;\s*)neilflix_ui=(xmb|channels)(?:;|$)/.exec(document.cookie)?.[1];
+  return (look as Look | undefined) ?? "blades";
 }
 
 /** Remembers the look for this device and loads it. */

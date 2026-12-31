@@ -56,9 +56,18 @@ const fromCard = (card: CollectionCard): MenuItem => ({
 });
 
 /** A library's titles for one source, sort and genre, paged on demand. */
-function usePaged(libraryId: string, source: Source, sort: string, genre: string, live: boolean) {
+function usePaged(
+  libraryId: string,
+  source: Source,
+  chosenSort: string,
+  chosenGenre: string,
+  live: boolean,
+) {
   const section = "section" in source ? source.section : null;
   const collection = "collection" in source ? source.collection : undefined;
+  // Sort and Genre shape All titles; a collection is shown whole, in its curated order.
+  const sort = collection ? "" : chosenSort;
+  const genre = collection ? "" : chosenGenre;
   const [items, setItems] = useState<CatalogItem[]>(section?.items ?? []);
   const [next, setNext] = useState<string | undefined>();
   const [status, setStatus] = useState<Paged["status"]>(section ? "done" : "loading");

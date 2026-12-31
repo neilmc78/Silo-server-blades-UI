@@ -205,6 +205,11 @@ it("opens Collections, then a collection's titles, and steps back with the back 
     "/api/v2/catalog",
     expect.objectContaining({ source: "library_collection", collection_id: "k1" }),
   );
+  // A collection keeps its curated order.
+  expect(apiGet).not.toHaveBeenCalledWith(
+    "/api/v2/catalog",
+    expect.objectContaining({ source: "library_collection", sort: expect.anything() }),
+  );
   fireEvent.click(screen.getByRole("button", { name: "Back to Collections" }));
   expect(
     await within(titlesColumn("Collections")).findByRole("option", { name: /Bond/ }),

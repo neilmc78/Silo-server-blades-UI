@@ -36,6 +36,7 @@ export async function recentlyAdded(): Promise<CatalogItem[]> {
   return res.items ?? [];
 }
 
+/** sort "" keeps the source's own order (a collection's curated order). */
 export type LibraryView = { sort?: string; genre?: string; collection?: string };
 
 export async function libraryItems(
@@ -46,8 +47,10 @@ export async function libraryItems(
   const res = await apiGet<{ items?: CatalogItem[] | null; page?: Page }>("/api/v2/catalog", {
     library_id: libraryId,
     limit: 60,
-    sort: view.sort ?? "title",
+    sort: view.sort === "" ? undefined : (view.sort ?? "title"),
     genre: view.genre || undefined,
+    // Silo reads collection_id only when the source is named.
+    source: view.collection ? "library_collection" : undefined,
     collection_id: view.collection,
     cursor,
     ...IMAGES,

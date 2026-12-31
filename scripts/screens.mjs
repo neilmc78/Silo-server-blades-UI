@@ -56,6 +56,24 @@ const api = {
     ],
   },
   "/api/v2/catalog": { items: items(24), page: { has_more: false } },
+  "/api/v2/library/m/sections": {
+    sections: [
+      { id: "t", title: "Trending", items: items(10, 1) },
+      { id: "n", title: "New Releases", items: items(10, 5) },
+      {
+        id: "c",
+        title: "Collections",
+        items: [],
+        collections: [0, 1, 2, 3, 4, 5].map((i) => ({
+          id: `k${i}`,
+          title: `${names[i]} Collection`,
+          item_count: 3 + i,
+          poster_url: poster(i),
+        })),
+      },
+      { id: "r", title: "Recently Added", items: items(10, 8) },
+    ],
+  },
   "/api/v2/requests/discover": {
     items: [
       {

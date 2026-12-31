@@ -48,6 +48,32 @@ beforeEach(() => {
                 items: [{ content_id: "m1", title: "Heat" }],
                 page: { has_more: true, next_cursor: "c2" },
               },
+    "/api/v2/library/m/sections": () => ({
+      sections: [
+        {
+          id: "t",
+          title: "Trending",
+          has_more: true,
+          items: [{ content_id: "t1", title: "Arrival", year: 2016 }],
+        },
+        {
+          id: "c",
+          title: "Collections",
+          items: [],
+          collections: [{ id: "k1", title: "Bond", item_count: 25, poster_url: "/b.jpg" }],
+        },
+        { id: "e", title: "Empty", items: [] },
+      ],
+    }),
+    "/api/v2/library/m/sections/t/items": () => ({
+      id: "t",
+      title: "Trending",
+      items: [
+        { content_id: "t1", title: "Arrival", year: 2016 },
+        { content_id: "t2", title: "Sicario" },
+      ],
+    }),
+    "/api/v2/library/s/sections": () => ({ sections: [] }),
     "/api/v2/requests/discover": () => ({
       items: [
         {
@@ -107,19 +133,65 @@ it("lays the categories out in order, and moves between them by tap and by arrow
   expect(await screen.findByRole("button", { name: /Neil/ })).toBeInTheDocument();
 });
 
-it("loads the next page of a library as its list is scrolled near the end", async () => {
+function scrolledToEnd(el: HTMLElement) {
+  Object.defineProperties(el, {
+    scrollWidth: { value: 1000, configurable: true },
+    clientWidth: { value: 400, configurable: true },
+    scrollLeft: { value: 500, configurable: true },
+  });
+  fireEvent.scroll(el);
+}
+const rowOf = (name: string) =>
+  screen.getByRole("region", { name }).querySelector(".xmb-row-scroll") as HTMLElement;
+
+it("shows a library as Silo's rows, then All titles A–Z", async () => {
   render(<XmbApp />);
   fireEvent.click(await screen.findByRole("tab", { name: "Movies" }));
-  const heat = await screen.findByRole("button", { name: /Heat/ });
-  const list = heat.closest(".xmb-list") as HTMLElement;
-  Object.defineProperties(list, {
-    scrollHeight: { value: 1000 },
-    clientHeight: { value: 400 },
-    scrollTop: { value: 500 },
-  });
-  fireEvent.scroll(list);
-  expect(await screen.findByRole("button", { name: /Zulu/ })).toBeInTheDocument();
+  expect(await screen.findByRole("region", { name: "Trending" })).toBeInTheDocument();
+  expect(screen.getByRole("region", { name: "Collections" })).toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "Empty" })).not.toBeInTheDocument();
+  const titles = screen.getAllByRole("region").map((r) => r.getAttribute("aria-label"));
+  expect(titles.slice(-3)).toEqual(["Trending", "Collections", "All titles A–Z"]);
+
+  fireEvent.click(screen.getByRole("button", { name: "Bond" }));
+  expect(assign).toHaveBeenCalledWith("/collections/k1");
+  fireEvent.click(screen.getByRole("button", { name: "Arrival" }));
+  expect(assign).toHaveBeenCalledWith("/item/t1");
+});
+
+it("pages All titles as it scrolls sideways, and fills a row that has more at its end", async () => {
+  render(<XmbApp />);
+  fireEvent.click(await screen.findByRole("tab", { name: "Movies" }));
+  await screen.findByRole("button", { name: "Heat" });
+  scrolledToEnd(rowOf("All titles A–Z"));
+  expect(await screen.findByRole("button", { name: "Zulu" })).toBeInTheDocument();
   expect(apiGet).toHaveBeenCalledWith("/api/v2/catalog", expect.objectContaining({ cursor: "c2" }));
+
+  scrolledToEnd(rowOf("Trending"));
+  expect(await screen.findByRole("button", { name: "Sicario" })).toBeInTheDocument();
+  expect(apiGet).toHaveBeenCalledWith("/api/v2/library/m/sections/t/items", expect.anything());
+});
+
+it("still shows All titles when the library's rows can't be read", async () => {
+  routes["/api/v2/library/m/sections"] = () => {
+    throw new Error("down");
+  };
+  render(<XmbApp />);
+  fireEvent.click(await screen.findByRole("tab", { name: "Movies" }));
+  expect(await screen.findByRole("button", { name: "Heat" })).toBeInTheDocument();
+});
+
+it("moves between rows with the arrow keys and captions the focused title", async () => {
+  render(<XmbApp />);
+  fireEvent.click(await screen.findByRole("tab", { name: "Movies" }));
+  await screen.findByRole("region", { name: "Trending" });
+  expect(
+    within(screen.getByRole("region", { name: "Trending" })).getByText("2016"),
+  ).toBeInTheDocument();
+  fireEvent.keyDown(window, { key: "ArrowDown" });
+  expect(within(screen.getByRole("region", { name: "Collections" })).getByText("Bond")).toHaveClass(
+    "xmb-caption-title",
+  );
 });
 
 it("says so for an empty library and when requests are off", async () => {

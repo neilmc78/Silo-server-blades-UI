@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { household } from "../blades/Profiles";
 import { TitleSheet } from "../blades/TitleSheet";
@@ -6,9 +6,12 @@ import { useGridFocus } from "../shell/useGridFocus";
 import { ApiError } from "../silo/api";
 import {
   type CatalogItem,
+  type CollectionCard,
   homeSections,
   itemUrl,
   libraryItems,
+  librarySectionItems,
+  librarySections,
   searchLibraries,
 } from "../silo/catalog";
 import {
@@ -21,6 +24,7 @@ import {
 } from "../silo/requests";
 import { type Async, useAsync } from "../silo/useAsync";
 import { ItemList, type XmbItem } from "./ItemList";
+import { RowStack, type XmbRow } from "./RowStack";
 import { COLOUR_NAMES, COLOURS, useXmbSettings } from "./settings";
 
 const statusOf = (state: Async<unknown>) =>
@@ -37,17 +41,29 @@ const fromCatalog = (item: CatalogItem, heading?: string): XmbItem => ({
 
 export function NewList({ active }: { active: boolean }) {
   const state = useAsync(homeSections, []);
-  const items = (state.data ?? []).flatMap((section) =>
-    (section.items ?? []).map((item, i) => fromCatalog(item, i === 0 ? section.title : undefined)),
-  );
-  // The same title can sit in two sections.
-  const unique = items.map((item, i) => ({ ...item, key: `${i}-${item.key}` }));
-  return (
-    <ItemList items={unique} active={active} status={statusOf(state)} empty="Nothing here yet" />
-  );
+  const rows: XmbRow[] = (state.data ?? [])
+    .filter((section) => section.items?.length)
+    .map((section) => ({
+      key: section.id,
+      title: section.title,
+      items: (section.items ?? []).map((item) => fromCatalog(item)),
+    }));
+  return <RowStack rows={rows} active={active} status={statusOf(state)} empty="Nothing here yet" />;
 }
 
+const fromCollection = (card: CollectionCard): XmbItem => ({
+  key: `collection-${card.id}`,
+  title: card.title,
+  line: card.item_count ? `${card.item_count} titles` : undefined,
+  poster: card.poster_url,
+  open: () => location.assign(`/collections/${encodeURIComponent(card.id)}`),
+});
+
+/** Silo's rows for the library, then every title A–Z. */
 export function LibraryList({ id, active }: { id: string; active: boolean }) {
+  const sections = useAsync(() => librarySections(id).catch(() => []), [id]);
+  const [filled, setFilled] = useState<Record<string, CatalogItem[]>>({});
+  const filling = useRef(new Set<string>());
   const [items, setItems] = useState<CatalogItem[]>([]);
   const [next, setNext] = useState<string | undefined>();
   const [status, setStatus] = useState<"loading" | "error" | "done">("loading");
@@ -74,13 +90,50 @@ export function LibraryList({ id, active }: { id: string; active: boolean }) {
     );
   }, [id, next, busy]);
 
+  const fill = useCallback(
+    (sectionId: string) => {
+      if (filling.current.has(sectionId)) return;
+      filling.current.add(sectionId);
+      librarySectionItems(id, sectionId).then(
+        (all) => setFilled((cur) => ({ ...cur, [sectionId]: all })),
+        () => {},
+      );
+    },
+    [id],
+  );
+
+  const rows: XmbRow[] = (sections.data ?? []).flatMap((section) => {
+    const cards = section.collections ?? [];
+    const titles = filled[section.id] ?? section.items ?? [];
+    const rowItems = cards.length
+      ? cards.map(fromCollection)
+      : titles.map((item) => fromCatalog(item));
+    if (rowItems.length === 0) return [];
+    const more = section.has_more && !filled[section.id] && !cards.length;
+    return [
+      {
+        key: section.id,
+        title: section.title,
+        items: rowItems,
+        onEnd: more ? () => fill(section.id) : undefined,
+      },
+    ];
+  });
+  if (items.length)
+    rows.push({
+      key: "all",
+      title: "All titles A–Z",
+      items: items.map((item) => fromCatalog(item)),
+      onEnd: next ? more : undefined,
+    });
+
+  const loading = status === "loading" || (sections.loading && sections.data === undefined);
   return (
-    <ItemList
-      items={items.map((item) => fromCatalog(item))}
+    <RowStack
+      rows={rows}
       active={active}
-      status={status}
+      status={loading ? "loading" : status}
       empty="This library is empty"
-      onNearEnd={more}
     />
   );
 }
@@ -125,20 +178,22 @@ export function DiscoverList({ active }: { active: boolean }) {
     }
   };
 
-  const toItem = (r: RequestResult, heading?: string): XmbItem => ({
+  const toItem = (r: RequestResult): XmbItem => ({
     key: resultKey(r),
     title: r.title,
     line: [r.year, requestStatus(r, requested.has(resultKey(r))).label].filter(Boolean).join(" · "),
-    poster: tmdbImage(r.poster_path, "w154"),
-    heading,
+    poster: tmdbImage(r.poster_path, "w342"),
     open: () => setSheet(r),
   });
-  const items = results
-    ? results.map((r, i) => toItem(r, i === 0 ? `Results for “${query.trim()}”` : undefined))
-    : (discover.data ?? []).flatMap((row) =>
-        row.results.map((r, i) => toItem(r, i === 0 ? row.title : undefined)),
-      );
-  const unique = items.map((item, i) => ({ ...item, key: `${i}-${item.key}` }));
+  const rows: XmbRow[] = results
+    ? results.length
+      ? [{ key: "results", title: `Results for “${query.trim()}”`, items: results.map(toItem) }]
+      : []
+    : (discover.data ?? []).map((row) => ({
+        key: row.key,
+        title: row.title,
+        items: row.results.map(toItem),
+      }));
 
   if (discover.error instanceof ApiError && discover.error.status === 403)
     return <p className="xmb-note">Requests aren't enabled for this profile</p>;
@@ -151,8 +206,8 @@ export function DiscoverList({ active }: { active: boolean }) {
     : statusOf(discover);
   return (
     <>
-      <ItemList
-        items={unique}
+      <RowStack
+        rows={rows}
         active={active && sheet === null}
         status={status}
         empty={results ? `Nothing matches “${query.trim()}”` : "Nothing to discover right now"}

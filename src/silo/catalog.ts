@@ -50,6 +50,41 @@ export async function libraryItems(
   return { items: res.items ?? [], next: res.page?.has_more ? res.page.next_cursor : undefined };
 }
 
+export type CollectionCard = {
+  id: string;
+  title: string;
+  item_count?: number;
+  poster_url?: string;
+};
+export type LibrarySection = {
+  id: string;
+  title: string;
+  has_more?: boolean;
+  items?: CatalogItem[] | null;
+  collections?: CollectionCard[] | null;
+};
+
+/** A library's rows as Silo's own library page lays them out. */
+export async function librarySections(libraryId: string): Promise<LibrarySection[]> {
+  const res = await apiGet<{ sections?: LibrarySection[] | null }>(
+    `/api/v2/library/${encodeURIComponent(libraryId)}/sections`,
+    { item_limit: 20, ...IMAGES },
+  );
+  return res.sections ?? [];
+}
+
+/** Every title in one of a library's rows. */
+export async function librarySectionItems(
+  libraryId: string,
+  sectionId: string,
+): Promise<CatalogItem[]> {
+  const res = await apiGet<LibrarySection>(
+    `/api/v2/library/${encodeURIComponent(libraryId)}/sections/${encodeURIComponent(sectionId)}/items`,
+    IMAGES,
+  );
+  return res.items ?? [];
+}
+
 /** Titles in every library this profile can see, matching the words. */
 export async function searchLibraries(q: string): Promise<CatalogItem[]> {
   const res = await apiGet<{ items?: CatalogItem[] | null }>("/api/v2/catalog", {

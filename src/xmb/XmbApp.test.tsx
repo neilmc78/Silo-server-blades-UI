@@ -72,7 +72,16 @@ beforeEach(() => {
       title: "Trending",
       items: [
         { content_id: "t1", title: "Arrival", year: 2016 },
-        { content_id: "t2", title: "Sicario" },
+        {
+          content_id: "t2",
+          title: "Sicario",
+          year: 2015,
+          runtime: 121,
+          content_rating: "R",
+          rating_imdb: 7.6,
+          genres: ["Crime", "Thriller"],
+          overview: "An idealistic agent is enlisted to aid in the war on drugs.",
+        },
       ],
     }),
     "/api/v2/library/s/sections": () => ({ sections: [] }),
@@ -192,6 +201,21 @@ it("previews the selected row's titles beside the column, and opens it into a li
   expect(
     await within(titlesColumn("Franchises")).findByRole("option", { name: /Bond/ }),
   ).toBeInTheDocument();
+});
+
+it("shows the details of the title under the mouse beside an opened list", async () => {
+  await openMovies();
+  await within(column()).findByRole("option", { name: "Collections" });
+  fireEvent.keyDown(window, { key: "ArrowDown" }); // Trending
+  fireEvent.keyDown(window, { key: "Enter" });
+  const sicario = await within(titlesColumn("Trending")).findByRole("option", { name: /Sicario/ });
+  fireEvent.mouseEnter(sicario);
+  const details = screen.getByRole("region", { name: "Details" });
+  expect(within(details).getByRole("heading", { name: "Sicario" })).toBeInTheDocument();
+  expect(details).toHaveTextContent("An idealistic agent is enlisted");
+  expect(details).toHaveTextContent("2015 · 2h 1m · R · IMDb 7.6");
+  expect(details).toHaveTextContent("Crime, Thriller");
+  expect(sicario).toHaveAttribute("aria-selected", "true");
 });
 
 it("opens Collections, then a collection's titles, and steps back with the back button", async () => {

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Installs or updates NeilFlix Blades in this machine's nginx.
-#   sudo bash install.sh [--port 8091] [--silo 127.0.0.1:8090] [--zip neilflix-blades.zip]
+#   sudo bash install.sh [--port 8093] [--silo 127.0.0.1:8090] [--zip neilflix-blades.zip]
 # --zip installs a release zip you already have instead of downloading the latest.
 # Run it again to update. Turn Blades off with: systemctl stop nginx
 set -euo pipefail
 
-port=8091
+port=8093
 silo=127.0.0.1:8090
 root=/opt/neilflix-blades
 repo=neilmc78/silo-server-blades-ui

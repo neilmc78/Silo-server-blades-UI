@@ -4,14 +4,8 @@ import { type ShellApi, ShellContext } from "../shell/context";
 import { userLibraries } from "../silo/catalog";
 import { useAsync } from "../silo/useAsync";
 import { Icon, type IconName, libraryIcon } from "./icons";
-import {
-  DiscoverList,
-  LibraryList,
-  NewList,
-  ProfilesList,
-  SearchList,
-  SettingsList,
-} from "./lists";
+import { LibraryMenu } from "./LibraryMenu";
+import { DiscoverList, NewList, ProfilesList, SearchList, SettingsList } from "./lists";
 import { useXmbSettings } from "./settings";
 import { Wave } from "./Wave";
 
@@ -33,7 +27,7 @@ function Clock() {
 
 function List({ category, active }: { category: Category; active: boolean }) {
   if (category.id.startsWith("lib:"))
-    return <LibraryList id={category.id.slice(4)} active={active} />;
+    return <LibraryMenu id={category.id.slice(4)} name={category.label} active={active} />;
   switch (category.id) {
     case "profiles":
       return <ProfilesList active={active} />;

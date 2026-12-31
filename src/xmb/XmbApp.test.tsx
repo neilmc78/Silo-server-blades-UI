@@ -40,14 +40,16 @@ beforeEach(() => {
     "/api/v2/catalog": (q) =>
       q.q
         ? { items: [{ content_id: "z", title: "Aliens" }] }
-        : q.library_id === "s"
-          ? { items: [], page: { has_more: false } }
-          : q.cursor
-            ? { items: [{ content_id: "m2", title: "Zulu" }], page: { has_more: false } }
-            : {
-                items: [{ content_id: "m1", title: "Heat" }],
-                page: { has_more: true, next_cursor: "c2" },
-              },
+        : q.source === "library_collection"
+          ? { items: [{ content_id: "g", title: "Goldfinger" }], page: { has_more: false } }
+          : q.library_id === "s"
+            ? { items: [], page: { has_more: false } }
+            : q.cursor
+              ? { items: [{ content_id: "m2", title: "Zulu" }], page: { has_more: false } }
+              : {
+                  items: [{ content_id: "m1", title: "Heat" }],
+                  page: { has_more: true, next_cursor: "c2" },
+                },
     "/api/v2/library/m/sections": () => ({
       sections: [
         {
@@ -58,7 +60,7 @@ beforeEach(() => {
         },
         {
           id: "c",
-          title: "Collections",
+          title: "Franchises",
           items: [],
           collections: [{ id: "k1", title: "Bond", item_count: 25, poster_url: "/b.jpg" }],
         },
@@ -74,6 +76,12 @@ beforeEach(() => {
       ],
     }),
     "/api/v2/library/s/sections": () => ({ sections: [] }),
+    "/api/v2/library/m/collections": () => ({
+      collections: [{ id: "k1", title: "Bond", item_count: 25, poster_url: "/b.jpg" }],
+      groups: [],
+    }),
+    "/api/v2/library/s/collections": () => ({ collections: [], groups: [] }),
+    "/api/v2/catalog/filters": (q) => ({ genres: q.library_id === "m" ? ["Drama"] : [] }),
     "/api/v2/requests/discover": () => ({
       items: [
         {
@@ -128,70 +136,131 @@ it("lays the categories out in order, and moves between them by tap and by arrow
   ]);
   fireEvent.keyDown(window, { key: "ArrowRight" });
   expect(screen.getByRole("tab", { name: "Movies" })).toHaveAttribute("aria-selected", "true");
-  expect(await screen.findByRole("button", { name: /Heat/ })).toBeInTheDocument();
+  expect(await screen.findByRole("listbox", { name: /Movies$/ })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("tab", { name: "Profiles" }));
   expect(await screen.findByRole("button", { name: /Neil/ })).toBeInTheDocument();
 });
 
-function scrolledToEnd(el: HTMLElement) {
-  Object.defineProperties(el, {
-    scrollWidth: { value: 1000, configurable: true },
-    clientWidth: { value: 400, configurable: true },
-    scrollLeft: { value: 500, configurable: true },
+const column = () => screen.getByRole("listbox", { name: /Movies$/ });
+const titlesColumn = (name: string) => screen.getByRole("listbox", { name });
+const optionNames = (list: HTMLElement) =>
+  within(list)
+    .getAllByRole("option")
+    .map((o) => o.getAttribute("aria-label"));
+
+async function openMovies() {
+  render(<XmbApp />);
+  fireEvent.click(await screen.findByRole("tab", { name: "Movies" }));
+  await within(await screen.findByRole("listbox", { name: /Movies$/ })).findByRole("option", {
+    name: "Trending",
   });
-  fireEvent.scroll(el);
 }
-const rowOf = (name: string) =>
-  screen.getByRole("region", { name }).querySelector(".xmb-row-scroll") as HTMLElement;
 
-it("shows a library as Silo's rows, then All titles A–Z", async () => {
-  render(<XmbApp />);
-  fireEvent.click(await screen.findByRole("tab", { name: "Movies" }));
-  expect(await screen.findByRole("region", { name: "Trending" })).toBeInTheDocument();
-  expect(screen.getByRole("region", { name: "Collections" })).toBeInTheDocument();
-  expect(screen.queryByRole("region", { name: "Empty" })).not.toBeInTheDocument();
-  const titles = screen.getAllByRole("region").map((r) => r.getAttribute("aria-label"));
-  expect(titles.slice(-3)).toEqual(["Trending", "Collections", "All titles A–Z"]);
-
-  fireEvent.click(screen.getByRole("button", { name: "Bond" }));
-  expect(assign).toHaveBeenCalledWith("/collections/k1");
-  fireEvent.click(screen.getByRole("button", { name: "Arrival" }));
-  expect(assign).toHaveBeenCalledWith("/item/t1");
+it("shows a library as a column of its rows, then All titles, Sort and Genre", async () => {
+  await openMovies();
+  await within(column()).findByRole("option", { name: "Collections" });
+  await within(column()).findByRole("option", { name: "Genre" });
+  expect(optionNames(column())).toEqual([
+    "Collections",
+    "Trending",
+    "Franchises",
+    "All titles",
+    "Sort",
+    "Genre",
+  ]);
 });
 
-it("pages All titles as it scrolls sideways, and fills a row that has more at its end", async () => {
-  render(<XmbApp />);
-  fireEvent.click(await screen.findByRole("tab", { name: "Movies" }));
-  await screen.findByRole("button", { name: "Heat" });
-  scrolledToEnd(rowOf("All titles A–Z"));
-  expect(await screen.findByRole("button", { name: "Zulu" })).toBeInTheDocument();
-  expect(apiGet).toHaveBeenCalledWith("/api/v2/catalog", expect.objectContaining({ cursor: "c2" }));
+it("previews the selected row's titles beside the column, and opens it into a list", async () => {
+  await openMovies();
+  await within(column()).findByRole("option", { name: "Collections" });
+  fireEvent.keyDown(window, { key: "ArrowDown" }); // Trending
+  expect(
+    await within(titlesColumn("Trending")).findByRole("option", { name: /Arrival/ }),
+  ).toBeInTheDocument();
 
-  scrolledToEnd(rowOf("Trending"));
-  expect(await screen.findByRole("button", { name: "Sicario" })).toBeInTheDocument();
-  expect(apiGet).toHaveBeenCalledWith("/api/v2/library/m/sections/t/items", expect.anything());
+  fireEvent.keyDown(window, { key: "Enter" });
+  // Opened: the whole row loads, and the arrows now move through its titles.
+  expect(
+    await within(titlesColumn("Trending")).findByRole("option", { name: /Sicario/ }),
+  ).toBeInTheDocument();
+  fireEvent.keyDown(window, { key: "ArrowDown" });
+  fireEvent.keyDown(window, { key: "Enter" });
+  expect(assign).toHaveBeenCalledWith("/item/t2");
+
+  fireEvent.keyDown(window, { key: "Escape" });
+  fireEvent.keyDown(window, { key: "ArrowDown" }); // back in the column: Franchises
+  expect(
+    await within(titlesColumn("Franchises")).findByRole("option", { name: /Bond/ }),
+  ).toBeInTheDocument();
 });
 
-it("still shows All titles when the library's rows can't be read", async () => {
+it("opens Collections, then a collection's titles, and steps back with the back button", async () => {
+  await openMovies();
+  fireEvent.click(await within(column()).findByRole("option", { name: "Collections" }));
+  fireEvent.click(await within(titlesColumn("Collections")).findByRole("option", { name: /Bond/ }));
+  expect(
+    await within(titlesColumn("Bond")).findByRole("option", { name: /Goldfinger/ }),
+  ).toBeInTheDocument();
+  expect(apiGet).toHaveBeenCalledWith(
+    "/api/v2/catalog",
+    expect.objectContaining({ source: "library_collection", collection_id: "k1" }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Back to Collections" }));
+  expect(
+    await within(titlesColumn("Collections")).findByRole("option", { name: /Bond/ }),
+  ).toBeInTheDocument();
+});
+
+it("sorts and filters All titles from Sort and Genre, and pages it as it scrolls", async () => {
+  await openMovies();
+  fireEvent.click(await within(column()).findByRole("option", { name: "Sort" }));
+  fireEvent.click(
+    await within(titlesColumn("Sort")).findByRole("option", { name: /Recently added/ }),
+  );
+  fireEvent.click(await within(column()).findByRole("option", { name: "Genre" }));
+  fireEvent.click(await within(titlesColumn("Genre")).findByRole("option", { name: /Drama/ }));
+  fireEvent.click(within(column()).getByRole("option", { name: "All titles" }));
+
+  const list = titlesColumn("All titles");
+  expect(await within(list).findByRole("option", { name: /Heat/ })).toBeInTheDocument();
+  expect(apiGet).toHaveBeenCalledWith(
+    "/api/v2/catalog",
+    expect.objectContaining({ library_id: "m", sort: "-added_at", genre: "Drama" }),
+  );
+  Object.defineProperties(list, {
+    scrollHeight: { value: 1000, configurable: true },
+    clientHeight: { value: 400, configurable: true },
+    scrollTop: { value: 500, configurable: true },
+  });
+  fireEvent.scroll(list);
+  expect(await within(list).findByRole("option", { name: /Zulu/ })).toBeInTheDocument();
+});
+
+it("still offers All titles when the library's rows can't be read", async () => {
   routes["/api/v2/library/m/sections"] = () => {
     throw new Error("down");
   };
   render(<XmbApp />);
   fireEvent.click(await screen.findByRole("tab", { name: "Movies" }));
-  expect(await screen.findByRole("button", { name: "Heat" })).toBeInTheDocument();
+  expect(
+    await within(await screen.findByRole("listbox", { name: /Movies$/ })).findByRole("option", {
+      name: "All titles",
+    }),
+  ).toBeInTheDocument();
 });
 
-it("moves between rows with the arrow keys and captions the focused title", async () => {
+it("moves between What's New rows with the arrow keys and captions the focused title", async () => {
   render(<XmbApp />);
-  fireEvent.click(await screen.findByRole("tab", { name: "Movies" }));
-  await screen.findByRole("region", { name: "Trending" });
+  await screen.findByRole("region", { name: "Continue Watching" });
   expect(
-    within(screen.getByRole("region", { name: "Trending" })).getByText("2016"),
+    within(screen.getByRole("region", { name: "Continue Watching" })).getByText("1979"),
   ).toBeInTheDocument();
   fireEvent.keyDown(window, { key: "ArrowDown" });
-  expect(within(screen.getByRole("region", { name: "Collections" })).getByText("Bond")).toHaveClass(
-    "xmb-caption-title",
-  );
+  expect(
+    within(screen.getByRole("region", { name: "Recently Added" })).getByText("Brazil", {
+      selector: ".xmb-caption-title",
+    }),
+  ).toBeInTheDocument();
 });
 
 it("says so for an empty library and when requests are off", async () => {

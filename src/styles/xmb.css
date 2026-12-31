@@ -150,12 +150,14 @@
 }
 
 /* The chosen category's items, falling down from it */
+/* The body spans the screen so rows can slide out to the left edge; lists pad to the anchor. */
 .xmb-body {
+  --gutter: 4vw;
   position: absolute;
   top: calc(17vh + 124px);
   bottom: 0;
-  left: var(--anchor);
-  right: 4vw;
+  left: 0;
+  right: 0;
 }
 .xmb-panel {
   height: 100%;
@@ -167,7 +169,7 @@
   height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 0 96px;
+  padding: 0 var(--gutter) 96px var(--anchor);
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
   animation: xmb-in 0.3s ease-out;
@@ -299,8 +301,8 @@
     top: 11vh;
   }
   .xmb-body {
+    --gutter: 12px;
     top: calc(11vh + 124px);
-    right: 12px;
   }
   .xmb-cat .xmb-icon {
     width: 36px;
@@ -329,8 +331,10 @@
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
-  padding: 4px 4px 6px;
-  margin: 0 -4px;
+  /* Full width: posters scroll out under the categories to the screen's edge. */
+  padding: 4px var(--gutter) 6px var(--anchor);
+  margin: 0 calc(-1 * var(--gutter)) 0 calc(-1 * var(--anchor));
+  scroll-padding-left: var(--anchor);
   scrollbar-width: none;
 }
 .xmb-row-scroll::-webkit-scrollbar {
@@ -393,5 +397,107 @@
 @media (max-width: 700px) {
   .xmb-rows {
     --poster: 92px;
+  }
+}
+
+/* A library as nested columns */
+.xmb-menu {
+  position: relative;
+  height: 100%;
+  padding-left: var(--anchor);
+}
+.xmb-menu-note {
+  padding-left: var(--anchor);
+}
+.xmb-crumb {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  max-width: 180px;
+  padding: 6px 10px 6px 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: rgba(255, 255, 255, 0.6);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  animation: xmb-fold 0.3s ease-out;
+}
+.xmb-crumb:hover {
+  color: #fff;
+}
+.xmb-crumb-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@keyframes xmb-fold {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+.xmb-cols {
+  display: flex;
+  gap: 28px;
+  height: 100%;
+}
+.xmb-col {
+  flex: 0 0 auto;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 8px 96px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  transition:
+    opacity 0.3s,
+    width 0.3s;
+}
+.xmb-col-active {
+  width: min(420px, 60vw);
+  animation: xmb-slide 0.3s ease-out;
+}
+.xmb-col-preview {
+  width: min(420px, 60vw);
+  opacity: 0.45;
+}
+.xmb-col .xmb-item {
+  width: 100%;
+  margin-left: 0;
+}
+.xmb-col-active .xmb-item-on {
+  background: rgba(255, 255, 255, 0.12);
+}
+.xmb-glyph {
+  flex: 0 0 auto;
+  width: 22px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.7);
+}
+@keyframes xmb-slide {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+@media (max-width: 700px) {
+  .xmb-cols {
+    gap: 12px;
+  }
+  .xmb-crumb {
+    max-width: 90px;
+    font-size: 13px;
+  }
+  .xmb-col-active,
+  .xmb-col-preview {
+    width: calc(100vw - var(--anchor) - 110px);
+  }
+  /* On a phone only the nearest level's crumb fits beside the list. */
+  .xmb-crumb:not(:nth-last-child(2)) {
+    display: none;
   }
 }

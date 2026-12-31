@@ -61,34 +61,30 @@ const api = {
       {
         key: "trending_movies",
         title: "Trending Movies",
-        results: names
-          .slice(0, 8)
-          .map((title, i) => ({
-            tmdb_id: i,
-            title,
-            poster_path: `/p${i}.jpg`,
-            media_type: "movie",
-            year: 2020 + (i % 5),
-            availability: i === 2 ? "available" : "missing",
-            library_content_id: "c2",
-            overview:
-              "A stand-in overview for a title that isn't in the library yet, a couple of sentences long so the sheet has something to show.",
-            request: i === 4 ? { state: "processing" } : { requestable: true },
-          })),
+        results: names.slice(0, 8).map((title, i) => ({
+          tmdb_id: i,
+          title,
+          poster_path: `/p${i}.jpg`,
+          media_type: "movie",
+          year: 2020 + (i % 5),
+          availability: i === 2 ? "available" : "missing",
+          library_content_id: "c2",
+          overview:
+            "A stand-in overview for a title that isn't in the library yet, a couple of sentences long so the sheet has something to show.",
+          request: i === 4 ? { state: "processing" } : { requestable: true },
+        })),
       },
       {
         key: "popular_series",
         title: "Popular Series",
-        results: names
-          .slice(4)
-          .map((title, i) => ({
-            tmdb_id: 100 + i,
-            title,
-            poster_path: `/p${i + 4}.jpg`,
-            media_type: "tv",
-            availability: "missing",
-            request: { requestable: true },
-          })),
+        results: names.slice(4).map((title, i) => ({
+          tmdb_id: 100 + i,
+          title,
+          poster_path: `/p${i + 4}.jpg`,
+          media_type: "tv",
+          availability: "missing",
+          request: { requestable: true },
+        })),
       },
     ],
   },
@@ -169,11 +165,39 @@ await page.addInitScript((s) => {
   localStorage.setItem("profile_id", "1");
   if (s) localStorage.setItem("neilflix-blades:settings", s);
 }, settings ?? null);
-await page.goto(`http://127.0.0.1:${server.address().port}/blades/`);
+const base = `http://127.0.0.1:${server.address().port}`;
+if (process.env.XMB === "1")
+  await page.context().addCookies([{ name: "neilflix_ui", value: "xmb", url: base }]);
+await page.goto(`${base}/blades/`);
 const snap = async (name) => {
   await page.waitForTimeout(900);
   await page.screenshot({ path: join(outDir, `${name}.png`) });
 };
+if (process.env.XMB === "1") {
+  const cat = (name) => page.getByRole("tab", { name, exact: true }).dispatchEvent("click");
+  await snap("xmb-new");
+  await cat("Movies");
+  await snap("xmb-library");
+  await cat("Discover");
+  await snap("xmb-discover");
+  await page
+    .getByRole("button", { name: /Ember Line/ })
+    .first()
+    .click();
+  await snap("xmb-discover-sheet");
+  await page.getByRole("button", { name: "Close" }).click();
+  await cat("Search");
+  await page.getByRole("searchbox", { name: "Search your libraries" }).fill("ne");
+  await snap("xmb-search");
+  await cat("Profiles");
+  await snap("xmb-profiles");
+  await cat("Settings");
+  await page.getByRole("button", { name: "Look: XMB" }).click();
+  await snap("xmb-settings-menu");
+  await browser.close();
+  server.close();
+  process.exit(0);
+}
 const tap = (name) => page.getByRole("tab", { name }).locator(".blade-label").click();
 await snap("libraries");
 await tap("what's new");

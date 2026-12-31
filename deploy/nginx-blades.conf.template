@@ -42,7 +42,7 @@ server {
     }
 
     location = / {
-        if ($cookie_neilflix_ui = "blades") {
+        if ($cookie_neilflix_ui ~ "^(blades|xmb)$") {
             return 302 /blades/;
         }
         proxy_pass http://${SILO_UPSTREAM};

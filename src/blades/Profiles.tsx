@@ -13,7 +13,7 @@ type Playing = {
   is_paused?: boolean;
 };
 
-async function household(): Promise<{ profiles: Profile[]; playing: Playing[] }> {
+export async function household(): Promise<{ profiles: Profile[]; playing: Playing[] }> {
   const [profiles, playing] = await Promise.all([
     apiGet<{ items?: Profile[] | null }>("/api/v2/profiles"),
     // What's playing is a bonus: a profile that may not see it still sees its profiles.

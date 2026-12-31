@@ -23,15 +23,9 @@ const OPTIONS: Option[] = [
   { key: "background", icon: "▣", title: "Background", sub: "What sits behind the blades" },
   { key: "glass", icon: "◐", title: "Glass", sub: "How see-through the blades are" },
   { key: "blobs", icon: "●", title: "Blob colours", sub: "The colour set for colour blobs" },
-  { key: "back", icon: "↩", title: "Back to NeilFlix", sub: "Use the usual look on this device" },
 ];
 
-function leave() {
-  document.cookie = "neilflix_ui=; path=/; max-age=0; SameSite=Lax";
-  location.assign("/");
-}
-
-/** This device's look: background, glass and colours, and the way back to NeilFlix. */
+/** This device's look: background, glass and colours. */
 export function SettingsBlade() {
   const [settings, change] = useSettings();
   const [editing, setEditing] = useState<string | null>(null);
@@ -39,7 +33,7 @@ export function SettingsBlade() {
     OPTIONS.map(() => 1),
     {
       enabled: editing === null,
-      onSelect: ({ row }) => (OPTIONS[row].key === "back" ? leave() : setEditing(OPTIONS[row].key)),
+      onSelect: ({ row }) => setEditing(OPTIONS[row].key),
     },
   );
 
@@ -71,7 +65,7 @@ export function SettingsBlade() {
             key={option.key}
             type="button"
             className={`option${isFocused(row, 0) ? " focused" : ""}`}
-            onClick={() => (option.key === "back" ? leave() : setAt({ row, col: 0 }))}
+            onClick={() => setAt({ row, col: 0 })}
           >
             <span className="option-icon" aria-hidden>
               {option.icon}
@@ -111,7 +105,7 @@ export function SettingsBlade() {
             <i style={{ width: `${((settings.glass - 0.2) / 0.7) * 100}%` }} />
           </div>
         )}
-        <p className="empty">{shown.key === "back" ? shown.sub : "Tap the arrows to change it."}</p>
+        <p className="empty">Tap the arrows to change it.</p>
       </div>
     </div>
   );

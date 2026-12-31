@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { household } from "../blades/Profiles";
+import { household } from "../silo/profiles";
 import { TitleSheet } from "../blades/TitleSheet";
 import { useGridFocus } from "../shell/useGridFocus";
 import { ApiError } from "../silo/api";

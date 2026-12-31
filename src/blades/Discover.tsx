@@ -13,6 +13,7 @@ import {
 } from "../silo/requests";
 import { useAsync } from "../silo/useAsync";
 import { PosterTile } from "../ui/PosterTile";
+import { DragRow } from "../ui/useDragScroll";
 import { TitleSheet } from "./TitleSheet";
 
 function Row({
@@ -33,7 +34,7 @@ function Row({
   return (
     <>
       <h2 className="row-title">{title}</h2>
-      <div className="row">
+      <DragRow className="row">
         {results.map((r, col) => (
           <figure key={resultKey(r)} className="captioned">
             <PosterTile
@@ -48,7 +49,7 @@ function Row({
             <figcaption>{requestStatus(r, requested.has(resultKey(r))).label}</figcaption>
           </figure>
         ))}
-      </div>
+      </DragRow>
     </>
   );
 }

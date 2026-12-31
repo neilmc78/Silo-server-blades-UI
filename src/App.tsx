@@ -1,6 +1,5 @@
 import { Discover } from "./blades/Discover";
 import { Libraries } from "./blades/Libraries";
-import { Profiles } from "./blades/Profiles";
 import { Search } from "./blades/Search";
 import { SettingsBlade } from "./blades/SettingsBlade";
 import { WhatsNew } from "./blades/WhatsNew";
@@ -15,8 +14,6 @@ function Blade({ id }: { id: BladeId }) {
       return <Libraries />;
     case "discover":
       return <Discover />;
-    case "profiles":
-      return <Profiles />;
     case "settings":
       return <SettingsBlade />;
   }

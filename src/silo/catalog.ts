@@ -36,14 +36,19 @@ export async function recentlyAdded(): Promise<CatalogItem[]> {
   return res.items ?? [];
 }
 
+export type LibraryView = { sort?: string; genre?: string; collection?: string };
+
 export async function libraryItems(
   libraryId: string,
   cursor?: string,
+  view: LibraryView = {},
 ): Promise<{ items: CatalogItem[]; next?: string }> {
   const res = await apiGet<{ items?: CatalogItem[] | null; page?: Page }>("/api/v2/catalog", {
     library_id: libraryId,
     limit: 60,
-    sort: "title",
+    sort: view.sort ?? "title",
+    genre: view.genre || undefined,
+    collection_id: view.collection,
     cursor,
     ...IMAGES,
   });
@@ -83,6 +88,30 @@ export async function librarySectionItems(
     IMAGES,
   );
   return res.items ?? [];
+}
+
+/** The genres a library's titles have, for its filter. */
+export async function libraryGenres(libraryId: string): Promise<string[]> {
+  return (
+    (
+      await apiGet<{ genres?: string[] | null }>("/api/v2/catalog/filters", {
+        library_id: libraryId,
+      })
+    ).genres ?? []
+  );
+}
+
+/** A library's collections, grouped ones included. */
+export async function libraryCollections(libraryId: string): Promise<CollectionCard[]> {
+  const res = await apiGet<{
+    collections?: CollectionCard[] | null;
+    groups?: { collections?: CollectionCard[] | null }[] | null;
+  }>(`/api/v2/library/${encodeURIComponent(libraryId)}/collections`);
+  const all = [
+    ...(res.collections ?? []),
+    ...(res.groups ?? []).flatMap((g) => g.collections ?? []),
+  ];
+  return all.filter((c, i) => all.findIndex((d) => d.id === c.id) === i);
 }
 
 /** Titles in every library this profile can see, matching the words. */

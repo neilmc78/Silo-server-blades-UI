@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { useGridFocus } from "../shell/useGridFocus";
+import { useDragScroll } from "../ui/useDragScroll";
 import type { XmbItem } from "./ItemList";
 
 export type XmbRow = { key: string; title: string; items: XmbItem[]; onEnd?: () => void };
@@ -32,6 +33,7 @@ function Poster({ item, focused }: { item: XmbItem; focused: boolean }) {
 /** A row's sideways scroller; tells its row when it nears the end. */
 function Scroller({ onEnd, children }: { onEnd?: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  useDragScroll(ref);
   useEffect(() => {
     const el = ref.current;
     if (!el || !onEnd) return;

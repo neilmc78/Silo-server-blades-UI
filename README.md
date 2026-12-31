@@ -26,7 +26,8 @@ Open `http://<silo-address>:8091`. The Apple, Android and Roku apps keep using S
 
 ## Switching looks
 
-Every look has a small button at the bottom left. Tap it and choose **NeilFlix**, **Blades** or
+In Silo, the button sits at the bottom right of the **admin pages only**, so only admins find
+it. Inside Blades and XMB it's at the bottom left. Tap it and choose **NeilFlix**, **Blades** or
 **XMB**.
 
 The choice is a cookie, so it is per device and per browser.

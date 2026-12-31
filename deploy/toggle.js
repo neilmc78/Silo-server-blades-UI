@@ -1,5 +1,7 @@
 // Added to Silo's pages by nginx: the look switcher, a small button that opens a menu of
-// NeilFlix, Blades and XMB. Blades and XMB have the same button inside the app.
+// NeilFlix, Blades and XMB. It shows only on Silo's admin pages, so only admins find it;
+// the choice is a cookie, so it changes this browser alone. Blades and XMB have the same
+// button inside the app.
 (() => {
   if (document.getElementById("neilflix-look")) return;
   const looks = [
@@ -10,8 +12,8 @@
   const root = document.createElement("div");
   root.id = "neilflix-look";
   Object.assign(root.style, {
-    position: "fixed", left: "16px", bottom: "16px", zIndex: "2147483000",
-    display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "6px",
+    position: "fixed", right: "16px", bottom: "16px", zIndex: "2147483000",
+    display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "6px",
     font: "600 12px system-ui, sans-serif", letterSpacing: ".04em",
   });
   const glass = {
@@ -52,9 +54,9 @@
   });
 
   root.append(menu, button);
-  // Out of the way while something plays or before anyone signs in.
+  // Admin pages only. Silo changes pages without reloading, so check again each second.
   const fit = () => {
-    root.style.display = /^\/(watch|login|setup|profiles)/.test(location.pathname) ? "none" : "flex";
+    root.style.display = /^\/admin(\/|$)/.test(location.pathname) ? "flex" : "none";
   };
   setInterval(fit, 1000);
   fit();

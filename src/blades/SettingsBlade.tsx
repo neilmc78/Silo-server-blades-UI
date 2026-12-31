@@ -35,7 +35,7 @@ function leave() {
 export function SettingsBlade() {
   const [settings, change] = useSettings();
   const [editing, setEditing] = useState<string | null>(null);
-  const { at, isFocused } = useGridFocus(
+  const { at, setAt, isFocused } = useGridFocus(
     OPTIONS.map(() => 1),
     {
       enabled: editing === null,
@@ -43,14 +43,15 @@ export function SettingsBlade() {
     },
   );
 
+  const adjust = (key: string, by: number) => {
+    if (key === "background") change({ background: step(BACKGROUNDS, settings.background, by) });
+    if (key === "blobs") change({ blobs: step(BLOBS, settings.blobs, by) });
+    if (key === "glass") change({ glass: Math.round((settings.glass + by * 0.1) * 100) / 100 });
+  };
   useInput((action) => {
-    const by = action === "right" ? 1 : action === "left" ? -1 : 0;
     if (action === "back" || action === "select") setEditing(null);
-    if (!by) return;
-    if (editing === "background")
-      change({ background: step(BACKGROUNDS, settings.background, by) });
-    if (editing === "blobs") change({ blobs: step(BLOBS, settings.blobs, by) });
-    if (editing === "glass") change({ glass: Math.round((settings.glass + by * 0.1) * 100) / 100 });
+    if (editing && (action === "left" || action === "right"))
+      adjust(editing, action === "right" ? 1 : -1);
   }, editing !== null);
 
   const shown = OPTIONS[at.row];
@@ -70,7 +71,7 @@ export function SettingsBlade() {
             key={option.key}
             type="button"
             className={`option${isFocused(row, 0) ? " focused" : ""}`}
-            onClick={() => (option.key === "back" ? leave() : setEditing(option.key))}
+            onClick={() => (option.key === "back" ? leave() : setAt({ row, col: 0 }))}
           >
             <span className="option-icon" aria-hidden>
               {option.icon}
@@ -86,7 +87,23 @@ export function SettingsBlade() {
         <h2>{shown.title}</h2>
         {value && (
           <p className="setting-value">
-            <span aria-hidden>‹</span> {value} <span aria-hidden>›</span>
+            <button
+              type="button"
+              className="step-button"
+              aria-label={`Previous ${shown.title.toLowerCase()}`}
+              onClick={() => adjust(shown.key, -1)}
+            >
+              ‹
+            </button>
+            <span>{value}</span>
+            <button
+              type="button"
+              className="step-button"
+              aria-label={`Next ${shown.title.toLowerCase()}`}
+              onClick={() => adjust(shown.key, 1)}
+            >
+              ›
+            </button>
           </p>
         )}
         {shown.key === "glass" && (
@@ -94,13 +111,7 @@ export function SettingsBlade() {
             <i style={{ width: `${((settings.glass - 0.2) / 0.7) * 100}%` }} />
           </div>
         )}
-        <p className="empty">
-          {editing
-            ? "Left and right change it. A or B when done."
-            : shown.key === "back"
-              ? shown.sub
-              : "Press A to change."}
-        </p>
+        <p className="empty">{shown.key === "back" ? shown.sub : "Tap the arrows to change it."}</p>
       </div>
     </div>
   );

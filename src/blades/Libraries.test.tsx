@@ -15,13 +15,6 @@ beforeEach(() => {
 
 function serve(libraries: unknown[]) {
   apiGet.mockImplementation(async (path: string, query?: Record<string, unknown>) => {
-    if (path === "/api/v2/recommendations/recently-added")
-      return {
-        items: [
-          { content_id: "a", title: "Alien" },
-          { content_id: "b", title: "Brazil", play_content_id: "b1" },
-        ],
-      };
     if (path === "/api/v2/user/libraries") return { items: libraries };
     if (path === "/api/v2/catalog")
       return {
@@ -32,44 +25,50 @@ function serve(libraries: unknown[]) {
   });
 }
 
-it("shows recent titles and library tiles, and opens a library's grid with a tab per library", async () => {
+it("opens straight on the first library's grid, and a tapped tab shows that library", async () => {
   serve([
     { id: "m", name: "Movies", type: "movie" },
     { id: "s", name: "Shows", type: "series" },
   ]);
   render(<Libraries />);
 
-  expect(await screen.findByRole("button", { name: "Alien" })).toHaveClass("focused");
-  expect(screen.getByText("Recent")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Shows" })).toBeInTheDocument();
-
-  fireEvent.keyDown(window, { key: "ArrowDown" });
-  expect(screen.getByRole("button", { name: "Movies" })).toHaveClass("focused");
-  fireEvent.keyDown(window, { key: "Enter" });
-
   expect(await screen.findByRole("button", { name: "In m" })).toBeInTheDocument();
   expect(screen.getByRole("tab", { name: "Movies" })).toHaveAttribute("aria-selected", "true");
-  fireEvent.keyDown(window, { key: "e" });
+
+  fireEvent.click(screen.getByRole("tab", { name: "Shows" }));
   expect(await screen.findByRole("button", { name: "In s" })).toBeInTheDocument();
   expect(apiGet).toHaveBeenCalledWith(
     "/api/v2/catalog",
     expect.objectContaining({ library_id: "s", sort: "title" }),
   );
 
-  fireEvent.keyDown(window, { key: "Escape" });
-  expect(await screen.findByText("Recent")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "In s" }));
+  expect(assign).toHaveBeenCalledWith("/item/s-x");
 });
 
-it("opens Silo's page for a title, and plays it with X", async () => {
-  serve([]);
+it("loads the next page when the grid is scrolled near its end", async () => {
+  apiGet.mockImplementation(async (path: string, query?: Record<string, unknown>) => {
+    if (path === "/api/v2/user/libraries") return { items: [{ id: "m", name: "Movies" }] };
+    return query?.cursor
+      ? { items: [{ content_id: "z", title: "Zulu" }], page: { has_more: false } }
+      : {
+          items: [{ content_id: "a", title: "Alien" }],
+          page: { has_more: true, next_cursor: "c2" },
+        };
+  });
   render(<Libraries />);
   await screen.findByRole("button", { name: "Alien" });
 
-  fireEvent.keyDown(window, { key: "Enter" });
-  expect(assign).toHaveBeenLastCalledWith("/item/a");
-  fireEvent.keyDown(window, { key: "ArrowRight" });
-  fireEvent.keyDown(window, { key: "p" });
-  expect(assign).toHaveBeenLastCalledWith("/watch/b1");
+  const grid = screen.getByRole("button", { name: "Alien" }).parentElement!;
+  Object.defineProperties(grid, {
+    scrollHeight: { value: 1000 },
+    clientHeight: { value: 400 },
+    scrollTop: { value: 500 },
+  });
+  fireEvent.scroll(grid);
+
+  expect(await screen.findByRole("button", { name: "Zulu" })).toBeInTheDocument();
+  expect(apiGet).toHaveBeenCalledWith("/api/v2/catalog", expect.objectContaining({ cursor: "c2" }));
 });
 
 it("says so when there are no libraries", async () => {

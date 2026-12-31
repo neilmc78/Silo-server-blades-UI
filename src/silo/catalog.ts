@@ -50,6 +50,16 @@ export async function libraryItems(
   return { items: res.items ?? [], next: res.page?.has_more ? res.page.next_cursor : undefined };
 }
 
+/** Titles in every library this profile can see, matching the words. */
+export async function searchLibraries(q: string): Promise<CatalogItem[]> {
+  const res = await apiGet<{ items?: CatalogItem[] | null }>("/api/v2/catalog", {
+    q,
+    limit: 60,
+    ...IMAGES,
+  });
+  return res.items ?? [];
+}
+
 /** Silo's own pages: the title's page, and its player. */
 export const itemUrl = (item: CatalogItem) => `/item/${item.content_id}`;
 export const playUrl = (item: CatalogItem) => `/watch/${item.play_content_id || item.content_id}`;

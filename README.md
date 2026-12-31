@@ -39,17 +39,18 @@ systemctl stop nginx
 
 Silo keeps running on its own port; nothing in Silo changed.
 
-## Controls
+## Using it
 
-| Action | Keyboard | Gamepad |
-|--------|----------|---------|
-| Move | Arrow keys | D-pad or left stick |
-| Open | Enter | A |
-| Back | Escape | B |
-| Play now | P | X |
-| Previous / next tab | Q / E | LB / RB |
+Tap or click a blade's strip to open it. Scroll and swipe as usual.
 
-Moving past the edge of a blade opens the next one. Clicking a blade's strip opens it too.
+- **What's new**: your Home rows.
+- **Libraries**: every title in a library, with a tab per library.
+- **Discover**: Silo's Requests Discover rows, plus a search for anything not in your libraries. Tap a title to see it and request it.
+- **Profiles**: this account's profiles and what each is watching; tap one to switch.
+- **Settings**: background, glass and colours for this device, and the way back to NeilFlix.
+
+The search icon at the top searches your libraries. A keyboard works too: arrows move, Enter opens,
+Escape goes back.
 
 ## Development
 

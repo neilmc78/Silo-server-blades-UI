@@ -24,6 +24,14 @@ it("changes the background from its detail pane, and keeps it", () => {
   expect(loadSettings().glass).toBeCloseTo(0.45);
 });
 
+it("changes a setting by tapping it and then its arrows", () => {
+  render(<SettingsBlade />);
+  fireEvent.click(screen.getByRole("button", { name: /Glass/ }));
+  expect(screen.getByRole("heading", { name: "Glass" })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Next glass" }));
+  expect(loadSettings().glass).toBeCloseTo(0.65);
+});
+
 it("goes back to NeilFlix and forgets the Blades choice", () => {
   document.cookie = "neilflix_ui=blades; path=/";
   render(<SettingsBlade />);

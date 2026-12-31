@@ -116,9 +116,20 @@ const api = {
   "/api/v2/profiles": {
     items: [
       { id: "1", name: "Neil" },
-      { id: "2", name: "Sam" },
+      { id: "2", name: "Sam", has_pin: true },
       { id: "3", name: "Kids" },
     ],
+  },
+  "/api/v2/account/me": { id: "u", role: "admin" },
+  "/api/v2/catalog/filters": { genres: ["Action", "Comedy", "Drama", "Horror", "Sci-Fi"] },
+  "/api/v2/library/m/collections": {
+    collections: [0, 1, 2, 3, 4, 5, 6].map((i) => ({
+      id: `k${i}`,
+      title: `${names[i]} Collection`,
+      item_count: 3 + i,
+      poster_url: poster(i),
+    })),
+    groups: [],
   },
   "/api/v2/profiles/household/sessions": {
     items: [{ profile_id: "3", media_title: "Green Valley", is_paused: false }],
@@ -218,6 +229,9 @@ if (process.env.XMB === "1") {
 }
 const tap = (name) => page.getByRole("tab", { name }).locator(".blade-label").click();
 await snap("libraries");
+await page.getByRole("radio", { name: "Collections" }).click();
+await snap("libraries-collections");
+await page.getByRole("radio", { name: "Titles" }).click();
 await tap("what's new");
 await snap("whats-new");
 await tap("discover");
@@ -228,9 +242,12 @@ await page.getByRole("button", { name: "Close" }).click();
 await page.getByRole("button", { name: "Search your libraries" }).click();
 await page.getByRole("searchbox").fill("ne");
 await snap("search");
-await tap("profiles");
-await snap("profiles");
 await tap("settings");
+await page.getByRole("button", { name: /^Profile/ }).click();
+await page.getByRole("button", { name: /Sam/ }).click();
+await snap("settings-profile");
+await page.getByRole("button", { name: /^Admin/ }).click();
+await snap("settings-admin");
 await page.getByRole("button", { name: /Glass/ }).click();
 await snap("settings");
 await browser.close();

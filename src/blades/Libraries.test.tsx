@@ -76,3 +76,47 @@ it("says so when there are no libraries", async () => {
   render(<Libraries />);
   expect(await screen.findByText("No libraries yet")).toBeInTheDocument();
 });
+
+function serveRich() {
+  apiGet.mockImplementation(async (path: string, query?: Record<string, unknown>) => {
+    if (path === "/api/v2/user/libraries") return { items: [{ id: "m", name: "Movies" }] };
+    if (path === "/api/v2/catalog/filters") return { genres: ["Drama", "Horror"] };
+    if (path === "/api/v2/library/m/collections")
+      return {
+        collections: [{ id: "k1", title: "Bond", item_count: 25, poster_url: "/b.jpg" }],
+        groups: [],
+      };
+    if (path === "/api/v2/catalog") {
+      const label = [query?.sort, query?.genre, query?.collection_id].filter(Boolean).join("|");
+      return { items: [{ content_id: label, title: `Got ${label}` }], page: { has_more: false } };
+    }
+    throw new Error(path);
+  });
+}
+
+it("sorts and filters by genre from the bar under the tabs", async () => {
+  serveRich();
+  render(<Libraries />);
+  await screen.findByRole("button", { name: "Got title" });
+
+  fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "-added_at" } });
+  expect(await screen.findByRole("button", { name: "Got -added_at" })).toBeInTheDocument();
+
+  fireEvent.change(await screen.findByLabelText("Genre"), { target: { value: "Horror" } });
+  expect(await screen.findByRole("button", { name: "Got -added_at|Horror" })).toBeInTheDocument();
+  expect(apiGet).toHaveBeenCalledWith("/api/v2/catalog/filters", { library_id: "m" });
+});
+
+it("shows the library's collections, and a tapped collection's titles", async () => {
+  serveRich();
+  render(<Libraries />);
+  await screen.findByRole("button", { name: "Got title" });
+
+  fireEvent.click(screen.getByRole("radio", { name: "Collections" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Bond" }));
+  expect(await screen.findByRole("button", { name: "Got title|k1" })).toBeInTheDocument();
+  expect(screen.getByText("Bond")).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "‹ Collections" }));
+  expect(await screen.findByRole("button", { name: "Bond" })).toBeInTheDocument();
+});

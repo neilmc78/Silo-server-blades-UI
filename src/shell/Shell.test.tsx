@@ -39,8 +39,16 @@ it("goes back a blade from the start of a row, and not past the first", () => {
 
 it("opens a blade that is clicked", () => {
   render(<Shell initial="new" content={(id) => <Row id={id} />} />);
-  fireEvent.click(screen.getByRole("tab", { name: "profiles" }));
-  expect(screen.getByTestId("panel-profiles")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("tab", { name: "discover" }));
+  expect(screen.getByTestId("panel-discover")).toBeInTheDocument();
+});
+
+it("has no Profiles blade: profiles live in Settings", () => {
+  render(<Shell initial="new" content={(id) => <Row id={id} />} />);
+  const names = screen
+    .getAllByRole("tab")
+    .map((tab) => tab.getAttribute("aria-label") ?? tab.textContent);
+  expect(names.join(" ")).not.toMatch(/profiles/i);
 });
 
 it("opens the search from the search icon, and a blade tap closes it", () => {

@@ -425,7 +425,7 @@ button {
 /* A library's full grid, with its tab bar */
 .grid-view {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto minmax(0, 1fr);
   height: 100%;
 }
 .tabbar {
@@ -802,4 +802,109 @@ button {
 }
 .look-menu .look-on {
   background: rgba(255, 255, 255, 0.15);
+}
+
+/* Mouse drag-scrolling rows (useDragScroll) */
+.row,
+.xmb-row-scroll {
+  cursor: grab;
+}
+.row.dragging,
+.xmb-row-scroll.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+.row img,
+.xmb-row-scroll img,
+.poster-grid img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Libraries: titles or collections, sort and genre */
+.library-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 0 0 1.6vh;
+  font-size: max(12px, 0.9vw);
+}
+.segmented {
+  display: inline-flex;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 2px;
+}
+.segmented button {
+  background: none;
+  border: 0;
+  color: var(--dim);
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+}
+.segmented button.on {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-weight: 600;
+}
+.library-bar select {
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font: inherit;
+  max-width: 45vw;
+}
+.library-bar select option {
+  background: #1d1d24;
+}
+.chip,
+.pill-button {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+  font: inherit;
+}
+.pill-button {
+  background: var(--pink);
+  border-color: transparent;
+  font-weight: 600;
+  padding: 8px 18px;
+}
+.bar-title {
+  color: #fff;
+}
+
+/* Settings: who's watching */
+.profile-picker {
+  display: grid;
+  gap: 8px;
+  margin: 1vh 0;
+}
+.friend-current {
+  border-color: var(--pink);
+}
+.pin-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.pin-form input {
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  width: 10em;
+  letter-spacing: 0.3em;
 }

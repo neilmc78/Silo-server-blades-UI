@@ -5,6 +5,7 @@ import { useGridFocus } from "../shell/useGridFocus";
 import { type CatalogItem, homeSections, itemUrl, playUrl } from "../silo/catalog";
 import { useAsync } from "../silo/useAsync";
 import { PosterTile } from "../ui/PosterTile";
+import { DragRow } from "../ui/useDragScroll";
 import { Status } from "../ui/Status";
 
 /** The profile's Silo Home sections, one row each. */
@@ -28,7 +29,7 @@ export function WhatsNew() {
       {sections.map((section, row) => (
         <div key={section.id}>
           <h2 className="row-title">{section.title}</h2>
-          <div className="row">
+          <DragRow className="row">
             {section.items!.map((item, col) => (
               <PosterTile
                 key={item.content_id}
@@ -37,7 +38,7 @@ export function WhatsNew() {
                 onClick={() => location.assign(itemUrl(item))}
               />
             ))}
-          </div>
+          </DragRow>
         </div>
       ))}
     </div>

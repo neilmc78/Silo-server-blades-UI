@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
-import { Friends } from "./Friends";
+import { Profiles } from "./Profiles";
 
 const apiGet = vi.fn();
 vi.mock("../silo/api", () => ({ apiGet: (...args: unknown[]) => apiGet(...args) }));
@@ -22,7 +22,7 @@ it("shows each profile and what it is watching", async () => {
       ? profiles
       : { items: [{ profile_id: "2", media_title: "Bluey", is_paused: true }] },
   );
-  render(<Friends />);
+  render(<Profiles />);
   expect(await screen.findByText("Kid")).toBeInTheDocument();
   expect(screen.getByText("Paused: Bluey")).toBeInTheDocument();
   expect(screen.getAllByText("Not watching")).toHaveLength(1);
@@ -33,7 +33,7 @@ it("still shows the profiles when what's playing can't be read", async () => {
     if (path === "/api/v2/profiles") return profiles;
     throw new Error("forbidden");
   });
-  render(<Friends />);
+  render(<Profiles />);
   expect(await screen.findByText("Neil")).toBeInTheDocument();
   expect(screen.getByText("Kid")).toBeInTheDocument();
 });

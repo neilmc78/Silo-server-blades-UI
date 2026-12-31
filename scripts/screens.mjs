@@ -26,6 +26,7 @@ const names = [
   "Neon Rain",
 ];
 const poster = (i) => `/img/p${i}.svg`;
+const tmdbPoster = (i) => `/img/p${i}.svg`;
 const item = (i) => ({
   content_id: `c${i}`,
   title: names[i % 12],
@@ -55,6 +56,42 @@ const api = {
     ],
   },
   "/api/v2/catalog": { items: items(24), page: { has_more: false } },
+  "/api/v2/requests/discover": {
+    items: [
+      {
+        key: "trending_movies",
+        title: "Trending Movies",
+        results: names
+          .slice(0, 8)
+          .map((title, i) => ({
+            tmdb_id: i,
+            title,
+            poster_path: `/p${i}.jpg`,
+            media_type: "movie",
+            year: 2020 + (i % 5),
+            availability: i === 2 ? "available" : "missing",
+            library_content_id: "c2",
+            overview:
+              "A stand-in overview for a title that isn't in the library yet, a couple of sentences long so the sheet has something to show.",
+            request: i === 4 ? { state: "processing" } : { requestable: true },
+          })),
+      },
+      {
+        key: "popular_series",
+        title: "Popular Series",
+        results: names
+          .slice(4)
+          .map((title, i) => ({
+            tmdb_id: 100 + i,
+            title,
+            poster_path: `/p${i + 4}.jpg`,
+            media_type: "tv",
+            availability: "missing",
+            request: { requestable: true },
+          })),
+      },
+    ],
+  },
   "/api/v2/requests/mine": {
     items: [
       { id: "r1", title: "Copper Town", state: "processing" },
@@ -101,8 +138,32 @@ const server = createServer(async (req, res) => {
   }
 }).listen(0);
 
+const phone = process.env.PHONE === "1";
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const page = await browser.newPage(
+  phone
+    ? {
+        viewport: { width: 412, height: 915 },
+        isMobile: true,
+        hasTouch: true,
+        deviceScaleFactor: 1,
+      }
+    : { viewport: { width: 1280, height: 720 } },
+);
+await page.route("https://image.tmdb.org/**", (route) =>
+  route.fulfill({
+    contentType: "image/svg+xml",
+    body: svg(
+      "p",
+      Number(
+        route
+          .request()
+          .url()
+          .match(/p(\d+)\.jpg/)?.[1] ?? 0,
+      ) % 12,
+    ),
+  }),
+);
 await page.addInitScript((s) => {
   localStorage.setItem("refresh_token", "r");
   localStorage.setItem("profile_id", "1");
@@ -113,17 +174,22 @@ const snap = async (name) => {
   await page.waitForTimeout(900);
   await page.screenshot({ path: join(outDir, `${name}.png`) });
 };
+const tap = (name) => page.getByRole("tab", { name }).locator(".blade-label").click();
 await snap("libraries");
-await page.keyboard.press("ArrowDown");
-await page.keyboard.press("Enter");
-await snap("library-grid");
-await page.keyboard.press("Escape");
-await page.keyboard.press("ArrowUp");
-await page.keyboard.press("ArrowLeft");
+await tap("what's new");
 await snap("whats-new");
-for (const blade of ["store", "friends", "settings"]) {
-  await page.getByRole("tab", { name: blade }).locator(".blade-label").click();
-  await snap(blade);
-}
+await tap("discover");
+await snap("discover");
+await page.getByRole("button", { name: "Ember Line" }).click();
+await snap("discover-sheet");
+await page.getByRole("button", { name: "Close" }).click();
+await page.getByRole("button", { name: "Search your libraries" }).click();
+await page.getByRole("searchbox").fill("ne");
+await snap("search");
+await tap("profiles");
+await snap("profiles");
+await tap("settings");
+await page.getByRole("button", { name: /Glass/ }).click();
+await snap("settings");
 await browser.close();
 server.close();

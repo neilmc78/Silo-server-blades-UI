@@ -16,13 +16,15 @@ type Playing = {
 async function household(): Promise<{ profiles: Profile[]; playing: Playing[] }> {
   const [profiles, playing] = await Promise.all([
     apiGet<{ items?: Profile[] | null }>("/api/v2/profiles"),
-    // What's playing is a bonus: a profile that may not see it still sees the household.
+    // What's playing is a bonus: a profile that may not see it still sees its profiles.
     apiGet<{ items?: Playing[] | null }>("/api/v2/profiles/household/sessions").catch(() => ({
       items: [],
     })),
   ]);
   return { profiles: profiles.items ?? [], playing: playing.items ?? [] };
 }
+
+const switchProfile = () => location.assign("/profiles");
 
 function Card({
   profile,
@@ -43,7 +45,7 @@ function Card({
       ref={ref}
       type="button"
       className={`friend${focused ? " focused" : ""}`}
-      onClick={() => location.assign("/profiles")}
+      onClick={switchProfile}
     >
       {profile.avatar_url ? (
         <img className="avatar" src={profile.avatar_url} alt="" />
@@ -60,39 +62,27 @@ function Card({
   );
 }
 
-/** The household's profiles, and what each is watching now. */
-export function Friends() {
+/** This account's profiles and what each is watching; tap one to switch to it in Silo. */
+export function Profiles() {
   const state = useAsync(household, []);
   const { profiles, playing } = state.data ?? { profiles: [], playing: [] };
   const { isFocused } = useGridFocus(
     profiles.map(() => 1),
-    {
-      onSelect: () => location.assign("/profiles"),
-    },
+    { onSelect: switchProfile },
   );
-  if (state.error || profiles.length === 0) {
+  if (state.error || profiles.length === 0)
     return <Status state={state} empty="No profiles yet" isEmpty={profiles.length === 0} />;
-  }
-  const watching = playing.filter((p) => p.profile_id).length;
   return (
-    <div className="options">
-      <div className="option-list scroll">
-        {profiles.map((profile, row) => (
-          <Card
-            key={profile.id}
-            profile={profile}
-            playing={playing.find((p) => p.profile_id === profile.id)}
-            focused={isFocused(row, 0)}
-          />
-        ))}
-      </div>
-      <div className="detail">
-        <h2>Household</h2>
-        <p className="big-number">{profiles.length}</p>
-        <p className="empty">{profiles.length === 1 ? "profile" : "profiles"}</p>
-        <p className="big-number">{watching}</p>
-        <p className="empty">watching now</p>
-      </div>
+    <div className="scroll profile-list">
+      {profiles.map((profile, row) => (
+        <Card
+          key={profile.id}
+          profile={profile}
+          playing={playing.find((p) => p.profile_id === profile.id)}
+          focused={isFocused(row, 0)}
+        />
+      ))}
+      <p className="empty">Tap a profile to switch to it.</p>
     </div>
   );
 }

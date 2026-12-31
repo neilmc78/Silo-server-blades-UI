@@ -39,6 +39,22 @@ it("goes back a blade from the start of a row, and not past the first", () => {
 
 it("opens a blade that is clicked", () => {
   render(<Shell initial="new" content={(id) => <Row id={id} />} />);
-  fireEvent.click(screen.getByRole("tab", { name: "friends" }));
-  expect(screen.getByTestId("panel-friends")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("tab", { name: "profiles" }));
+  expect(screen.getByTestId("panel-profiles")).toBeInTheDocument();
+});
+
+it("opens the search from the search icon, and a blade tap closes it", () => {
+  render(
+    <Shell
+      initial="new"
+      content={(id) => <Row id={id} />}
+      search={() => <p data-testid="search">searching</p>}
+    />,
+  );
+  expect(screen.queryByText("Select")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Search your libraries" }));
+  expect(screen.getByTestId("search")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Search" })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("tab", { name: "discover" }));
+  expect(screen.getByTestId("panel-discover")).toBeInTheDocument();
 });

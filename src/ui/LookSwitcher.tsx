@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { chooseLook, type Look, LOOK_NAMES, LOOKS } from "../look";
 
-/** The bottom-left button on every look: a menu of NeilFlix, Blades and XMB. */
+/** The bottom-left button on Blades and XMB: a menu of every look. */
 export function LookSwitcher({ current }: { current: Look }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);

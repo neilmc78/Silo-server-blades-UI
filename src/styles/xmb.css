@@ -54,3 +54,260 @@
     transform: translateY(18px);
   }
 }
+
+/* Layout */
+.xmb {
+  --tab: 128px;
+  --anchor: 18vw;
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  color: #fff;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.xmb-clock {
+  position: absolute;
+  top: 4vh;
+  right: 4vw;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.xmb-clock b {
+  font-size: 20px;
+  font-weight: 400;
+  color: #fff;
+}
+
+/* The category bar: the selected category always sits at --anchor */
+.xmb-bar {
+  position: absolute;
+  top: 17vh;
+  left: 0;
+  right: 0;
+  height: 116px;
+  touch-action: pan-y;
+  user-select: none;
+}
+.xmb-track {
+  display: flex;
+  height: 100%;
+  transform: translateX(calc(var(--anchor) - var(--at) * var(--tab)));
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.xmb-cat {
+  flex: 0 0 var(--tab);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 10px 0 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.25s;
+}
+.xmb-cat .xmb-icon {
+  width: 44px;
+  height: 44px;
+  transition:
+    width 0.25s,
+    height 0.25s,
+    filter 0.25s;
+}
+.xmb-cat-label {
+  font-size: 13px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.xmb-cat-on {
+  opacity: 1;
+}
+.xmb-cat-on .xmb-icon {
+  width: 60px;
+  height: 60px;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.7));
+}
+.xmb-cat-on .xmb-cat-label {
+  opacity: 1;
+  font-size: 15px;
+}
+.kbd .xmb-cat-on .xmb-icon {
+  filter: drop-shadow(0 0 12px #fff);
+}
+
+/* The chosen category's items, falling down from it */
+.xmb-body {
+  position: absolute;
+  top: calc(17vh + 124px);
+  bottom: 0;
+  left: var(--anchor);
+  right: 4vw;
+}
+.xmb-panel {
+  height: 100%;
+}
+.xmb-panel[hidden] {
+  display: none;
+}
+.xmb-list {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 0 96px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  animation: xmb-in 0.3s ease-out;
+}
+@keyframes xmb-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.xmb-heading {
+  margin: 18px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+.xmb-entry:first-of-type .xmb-heading {
+  margin-top: 0;
+}
+.xmb-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(560px, 100%);
+  padding: 6px 8px;
+  margin-left: -8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.xmb-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.kbd .xmb-item.focused {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+.xmb-thumb {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 66px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.xmb-initial {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.18);
+}
+.xmb-item-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.xmb-title {
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.xmb-line {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+}
+.xmb-note {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+}
+.xmb-search {
+  margin: 0 0 12px;
+}
+.xmb-search input {
+  width: min(420px, 100%);
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+}
+.xmb-search input::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+.xmb-setting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(560px, 100%);
+}
+.xmb-setting .xmb-item {
+  flex: 1;
+}
+.xmb-setting-on .xmb-item {
+  background: rgba(255, 255, 255, 0.1);
+}
+.xmb .step-button {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.2);
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* Phones: the bar starts at the left edge and lists use the full width */
+@media (max-width: 700px) {
+  .xmb {
+    --tab: 88px;
+    --anchor: 18px;
+  }
+  .xmb-bar {
+    top: 11vh;
+  }
+  .xmb-body {
+    top: calc(11vh + 124px);
+    right: 12px;
+  }
+  .xmb-cat .xmb-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .xmb-cat-on .xmb-icon {
+    width: 48px;
+    height: 48px;
+  }
+}

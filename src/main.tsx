@@ -1,4 +1,5 @@
 import "./styles/blades.css";
+import "./styles/xmb.css";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

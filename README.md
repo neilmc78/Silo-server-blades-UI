@@ -26,8 +26,8 @@ Open `http://<silo-address>:8091`. The Apple, Android and Roku apps keep using S
 
 ## Switching looks
 
-- In NeilFlix: the small **Blades** pill, bottom left.
-- In Blades: **Settings → Back to NeilFlix**.
+Every look has a small button at the bottom left. Tap it and choose **NeilFlix**, **Blades** or
+**XMB**.
 
 The choice is a cookie, so it is per device and per browser.
 
@@ -47,7 +47,7 @@ Tap or click a blade's strip to open it. Scroll and swipe as usual.
 - **Libraries**: every title in a library, with a tab per library.
 - **Discover**: Silo's Requests Discover rows, plus a search for anything not in your libraries. Tap a title to see it and request it.
 - **Profiles**: this account's profiles and what each is watching; tap one to switch.
-- **Settings**: background, glass and colours for this device, and the way back to NeilFlix.
+- **Settings**: background, glass and colours for this device.
 
 The search icon at the top searches your libraries. A keyboard works too: arrows move, Enter opens,
 Escape goes back.

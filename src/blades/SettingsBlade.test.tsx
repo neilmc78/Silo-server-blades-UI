@@ -32,12 +32,7 @@ it("changes a setting by tapping it and then its arrows", () => {
   expect(loadSettings().glass).toBeCloseTo(0.65);
 });
 
-it("goes back to NeilFlix and forgets the Blades choice", () => {
-  document.cookie = "neilflix_ui=blades; path=/";
+it("leaves switching looks to the look switcher", () => {
   render(<SettingsBlade />);
-  for (let i = 0; i < 3; i++) fireEvent.keyDown(window, { key: "ArrowDown" });
-  expect(screen.getByRole("button", { name: /Back to NeilFlix/ })).toHaveClass("focused");
-  fireEvent.keyDown(window, { key: "Enter" });
-  expect(document.cookie).not.toContain("neilflix_ui=blades");
-  expect(assign).toHaveBeenCalledWith("/");
+  expect(screen.queryByRole("button", { name: /Back to NeilFlix/ })).not.toBeInTheDocument();
 });

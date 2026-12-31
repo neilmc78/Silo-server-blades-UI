@@ -501,3 +501,51 @@
     display: none;
   }
 }
+
+/* The highlighted title's details, right of an opened list */
+.xmb-details {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 520px;
+  align-self: flex-start;
+  padding-right: var(--gutter);
+  animation: xmb-in 0.25s ease-out;
+}
+.xmb-details-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  margin-bottom: 14px;
+}
+.xmb-details-title {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 600;
+}
+.xmb-details p {
+  margin: 0 0 6px;
+}
+.xmb-details-series,
+.xmb-details-facts,
+.xmb-details-genres {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.xmb-details-overview {
+  margin-top: 10px !important;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.88);
+  display: -webkit-box;
+  -webkit-line-clamp: 8;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 900px) {
+  .xmb-details {
+    display: none;
+  }
+}

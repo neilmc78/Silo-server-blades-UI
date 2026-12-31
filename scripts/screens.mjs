@@ -32,6 +32,13 @@ const item = (i) => ({
   title: names[i % 12],
   poster_url: poster(i % 12),
   backdrop_url: `/img/b${i % 12}.svg`,
+  year: 2010 + (i % 15),
+  runtime: 88 + ((i * 7) % 60),
+  content_rating: ["PG", "PG-13", "R"][i % 3],
+  rating_imdb: 6 + (i % 30) / 10,
+  genres: [["Drama"], ["Sci-Fi", "Thriller"], ["Comedy", "Romance"]][i % 3],
+  overview:
+    "A stand-in synopsis. Two strangers cross paths on a long night and find that the city has other plans for them both.",
 });
 const items = (n, from = 0) => Array.from({ length: n }, (_, i) => item(from + i));
 

@@ -165,6 +165,8 @@ function Column({
           aria-selected={i === selected}
           className={`xmb-item${i === selected ? " xmb-item-on" : ""}${active && i === selected ? " focused" : ""}`}
           onClick={() => (onSelect(i), onOpen(i))}
+          // As on the PS3, the highlight follows the pointer in the column you're in.
+          onMouseEnter={active ? () => onSelect(i) : undefined}
         >
           {item.poster ? (
             <img className="xmb-thumb" src={item.poster} alt="" loading="lazy" />
@@ -214,17 +216,53 @@ function TitlesColumn(props: ColumnProps & { level: Extract<Level, { kind: "titl
   const { level, libraryId, sort, genre, role } = props;
   const own = usePaged(libraryId, level.source, sort, genre, role === "active");
   const data = "all" in level.source ? props.all : own;
+  const shown = role === "active" ? data.items[props.selected] : undefined;
   return (
-    <Column
-      label={level.label}
-      items={data.items.map(fromTitle)}
-      selected={props.selected}
-      role={role}
-      status={data.status}
-      onSelect={props.onSelect}
-      onOpen={(i) => props.onOpen(level, i, { title: data.items[i] })}
-      onNearEnd={data.more}
-    />
+    <>
+      <Column
+        label={level.label}
+        items={data.items.map(fromTitle)}
+        selected={props.selected}
+        role={role}
+        status={data.status}
+        onSelect={props.onSelect}
+        onOpen={(i) => props.onOpen(level, i, { title: data.items[i] })}
+        onNearEnd={data.more}
+      />
+      {shown && <TitleDetails item={shown} />}
+    </>
+  );
+}
+
+const runtimeText = (minutes: number) => {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h ? `${h}h${m ? ` ${m}m` : ""}` : `${m}m`;
+};
+
+/** The highlighted title's details, in the space right of the list. */
+function TitleDetails({ item }: { item: CatalogItem }) {
+  const episode =
+    item.series_title && item.episode_number !== undefined
+      ? `${item.series_title} · S${item.season_number ?? 0} E${item.episode_number}`
+      : item.series_title;
+  const facts = [
+    item.year ? String(item.year) : "",
+    item.runtime ? runtimeText(item.runtime) : "",
+    item.content_rating ?? "",
+    item.rating_imdb ? `IMDb ${item.rating_imdb.toFixed(1)}` : "",
+  ].filter(Boolean);
+  return (
+    <section className="xmb-details" aria-label="Details" key={item.content_id}>
+      {item.backdrop_url && <img className="xmb-details-art" src={item.backdrop_url} alt="" />}
+      <h2 className="xmb-details-title">{item.title}</h2>
+      {episode && <p className="xmb-details-series">{episode}</p>}
+      {facts.length > 0 && <p className="xmb-details-facts">{facts.join(" · ")}</p>}
+      {item.genres && item.genres.length > 0 && (
+        <p className="xmb-details-genres">{item.genres.join(", ")}</p>
+      )}
+      {item.overview && <p className="xmb-details-overview">{item.overview}</p>}
+    </section>
   );
 }
 

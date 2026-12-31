@@ -8,6 +8,16 @@ export type CatalogItem = {
   year?: number;
   poster_url?: string;
   backdrop_url?: string;
+  logo_url?: string;
+  overview?: string;
+  genres?: string[] | null;
+  /** Minutes. */
+  runtime?: number;
+  content_rating?: string;
+  rating_imdb?: number | null;
+  series_title?: string;
+  season_number?: number;
+  episode_number?: number;
 };
 export type HomeSection = { id: string; title: string; items?: CatalogItem[] | null };
 export type UserLibrary = { id: string; name: string; type: string; poster_url?: string };

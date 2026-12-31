@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { ApiError } from "../silo/api";
+import { ArtShell } from "../test/ArtShell";
 import { Discover } from "./Discover";
 
 const apiGet = vi.fn();
@@ -81,4 +82,15 @@ it("says when requests aren't enabled for this profile", async () => {
   apiGet.mockRejectedValue(new ApiError(403, {}));
   render(<Discover />);
   expect(await screen.findByText("Requests aren't enabled for this profile")).toBeInTheDocument();
+});
+
+it("hovering a title puts its backdrop behind the blades", async () => {
+  const brazil = { ...heat, tmdb_id: 68, title: "Brazil", backdrop_path: "/brazil-bg.jpg" };
+  apiGet.mockResolvedValue({
+    items: [{ key: "trending_movies", title: "Trending Movies", results: [heat, brazil] }],
+  });
+  render(<ArtShell>{() => <Discover />}</ArtShell>);
+  fireEvent.mouseEnter(await screen.findByRole("button", { name: "Brazil" }));
+  await new Promise((r) => setTimeout(r, 0));
+  expect(screen.getByTestId("art").textContent).toContain("/brazil-bg.jpg");
 });

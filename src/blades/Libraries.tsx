@@ -56,7 +56,10 @@ function TileGrid({
   }, [at.row, rows.length, more]);
   const { setArt } = useShell();
   const focused = pick(at.row, at.col);
-  useEffect(() => setArt(focused?.item.backdrop_url ?? null), [focused, setArt]);
+  // Keyed on the address, not the tile: tiles are rebuilt on every draw, and re-setting
+  // the art then would undo the art a hovered poster just put up.
+  const focusedArt = focused?.item.backdrop_url ?? null;
+  useEffect(() => setArt(focusedArt), [focusedArt, setArt]);
   return (
     <div className="poster-grid scroll" ref={grid}>
       {tiles.map((tile, i) => (

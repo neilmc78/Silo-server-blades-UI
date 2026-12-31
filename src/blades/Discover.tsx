@@ -42,6 +42,7 @@ function Row({
                 content_id: resultKey(r),
                 title: r.title,
                 poster_url: tmdbImage(r.poster_path),
+                backdrop_url: tmdbImage(r.backdrop_path, "w1280"),
               }}
               focused={isFocused(row, col)}
               onClick={() => open(r)}
@@ -87,7 +88,8 @@ export function Discover() {
   );
   const { setArt } = useShell();
   const focused = rows[at.row]?.results[at.col];
-  useEffect(() => setArt(tmdbImage(focused?.backdrop_path, "w1280") ?? null), [focused, setArt]);
+  const focusedArt = tmdbImage(focused?.backdrop_path, "w1280") ?? null;
+  useEffect(() => setArt(focusedArt), [focusedArt, setArt]);
 
   const forbidden = discover.error instanceof ApiError && discover.error.status === 403;
   const failed = !results && Boolean(discover.error) && !forbidden;
